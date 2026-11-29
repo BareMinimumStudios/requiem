@@ -187,17 +187,13 @@ internal object RequiemRecap {
         val progress = (clock / duration).coerceIn(0f, 1f)
         val cursor = frames.size * recapPosition(progress)
         val position = cursor.toInt().coerceIn(frames.indices)
-        val phase = cursor - position
-        val rush = smoothStep((progress - 0.63f) / 0.31f)
-        val mix = smoothStep(phase / (0.25f - 0.15f * rush))
-        val flicker = smoothStep(phase / 0.07f) * (1f - smoothStep((phase - 0.10f) / 0.18f))
-        val visibility = smoothStep(progress / 0.05f) *
-            (1f - smoothStep((progress - 0.92f) / 0.08f)) * (1f - 0.38f * rush * flicker)
-        val depth = (1f - 0.62f * smoothStep(progress)) * (1f + 0.15f * rush * (1f - mix))
-        if (position > 0 && mix < 1f) {
-            drawMemory(graphics, client, frames[frames.lastIndex - position + 1], depth, visibility * (1f - mix))
-        }
-        drawMemory(graphics, client, frames[frames.lastIndex - position], depth, visibility * if (position == 0) 1f else mix)
+        val phase = (cursor - position).coerceIn(0f, 1f)
+        val rush = smoothStep((progress - 0.37f) / 0.60f)
+        val flicker = 1f - smoothStep(phase / 0.33f)
+        val visibility = smoothStep(progress / 0.025f) *
+            (1f - smoothStep((progress - 0.78f) / 0.22f)) * (1f - 0.53f * rush * flicker)
+        val depth = (1f - 0.10f * progress) * (1f - 0.78f * rush)
+        drawMemory(graphics, client, frames[frames.lastIndex - position], depth, visibility)
     }
 
     private fun drawMemory(graphics: GuiGraphics, client: Minecraft, frame: Frame, depth: Float, alpha: Float) {
@@ -213,7 +209,7 @@ internal object RequiemRecap {
 
         graphics.flush()
         RenderSystem.enableBlend()
-        graphics.setColor(0.87f, 0.92f, 1f, alpha * 0.79f)
+        graphics.setColor(0.87f, 0.92f, 1f, alpha * 0.90f)
         try {
             graphics.blit(texture, x, y, width, height, 0f, 0f, frame.image.width, frame.image.height,
                 frame.image.width, frame.image.height)

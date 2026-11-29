@@ -17,14 +17,14 @@ if ($Version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
 
 Push-Location $root
 try {
-    $changelog = Get-Content -LiteralPath 'CHANGELOG.md' -Raw
-    $heading = '(?m)^## \[' + [regex]::Escape($Version) + '\] - \d{4}-\d{2}-\d{2}[ \t]*\r?$'
+    $changelog = Get-Content -LiteralPath 'docs/LISTING.md' -Raw
+    $heading = '(?m)^### \[' + [regex]::Escape($Version) + '\] - \d{4}-\d{2}-\d{2}[ \t]*\r?$'
     $matchesForVersion = [regex]::Matches($changelog, $heading)
     if ($matchesForVersion.Count -ne 1) { throw "Expected one dated changelog entry for $Version." }
     $entry = $matchesForVersion[0]
     $remaining = $changelog.Substring($entry.Index + $entry.Length)
-    $notes = ($remaining -split '(?m)^(?:## |\[[^\]\r\n]+\]:)', 2)[0].Trim()
-    if ($notes -notmatch '(?m)^### (Added|Changed|Deprecated|Removed|Fixed|Security)\s*$' -or $notes -notmatch '(?m)^- \S') {
+    $notes = ($remaining -split '(?m)^(?:### |\[[^\]\r\n]+\]:)', 2)[0].Trim()
+    if ($notes -notmatch '(?m)^#### (Added|Changed|Deprecated|Removed|Fixed|Security)\s*$' -or $notes -notmatch '(?m)^- \S') {
         throw "The changelog entry for $Version needs a category and at least one change."
     }
 

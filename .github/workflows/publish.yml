@@ -103,6 +103,11 @@ jobs:
         with:
           name: requiem-1.21.1-jars
           path: build/release
+      - name: Verify staged checksums
+        if: inputs.target == 'all' || inputs.target == format('{0}-{1}', matrix.loader, matrix.platform)
+        working-directory: build/release
+        run: sha256sum --check SHA256SUMS
+
       - name: Publish selected build
         if: inputs.target == 'all' || inputs.target == format('{0}-{1}', matrix.loader, matrix.platform)
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
@@ -135,6 +140,10 @@ jobs:
         with:
           name: requiem-1.21.1-jars
           path: build/release
+      - name: Verify staged checksums
+        working-directory: build/release
+        run: sha256sum --check SHA256SUMS
+
       - name: Create or update GitHub release
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
         with:

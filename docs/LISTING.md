@@ -1,5 +1,9 @@
 # Requiem
 
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/requiem-banner.png" alt="Requiem pixel lettering beside a faceted eye and three shards over in-game lightspeed trails" width="1080">
+</p>
+
 <p align="center" style="text-align: center;">
 <a href="https://modrinth.com/mod/requiem-cinematics"><img src="https://img.shields.io/badge/Modrinth-133329?logo=modrinth&amp;logoColor=8CFFCF&amp;style=for-the-badge" alt="Modrinth" height="28"></a>
 <a href="https://www.curseforge.com/minecraft/mc-mods/requiem-cinematics"><img src="https://img.shields.io/badge/CurseForge-39232B?logo=curseforge&amp;logoColor=FFA880&amp;style=for-the-badge" alt="CurseForge" height="28"></a>
@@ -60,6 +64,53 @@ Install the matching Requiem build on each client and on the server for multipla
 ## Links and support
 
 [Configuration and documentation](https://github.com/BareMinimumStudios/requiem/blob/main/README.md) · [Report an issue](https://github.com/BareMinimumStudios/requiem/issues/new) · [Discord](https://discord.gg/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells)
+
+## Changelog
+
+All notable changes to Requiem are documented here. This project follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+### [Unreleased]
+
+#### Changed
+
+- Updated Requiem to the Bare Minimum License v1.1.
+- Sharpened the opening memory sequence with a longer hold, then accelerated the flicker and retreat during lightspeed.
+
+### [0.1.2] - 2026-11-29
+
+#### Changed
+
+- Scale memory captures before GPU readback while keeping the 128-pixel limit and soft edges.
+- Scope resurrection and final-death handoffs to the matching death transaction.
+
+#### Fixed
+
+- Skip failed memory captures so they do not interrupt rendering.
+- Reset cinematic audio and restore world volume on disconnect.
+
+### [0.1.1] - 2026-11-27
+
+#### Changed
+
+- Reduced per-frame work in the starfield by reusing trail coordinates and skipping pointer-distance calculations for stars outside the pointer's reach.
+- Build scripts now stage stable Minecraft 1.21.1 releases and generate platform release notes from this changelog.
+
+### [0.1.0] - 2026-11-27
+
+#### Added
+
+- The Between, with reverse-played memories, starlit resurrection, and a gradual return to first-person gameplay.
+- Unlimited, Limited, Hardcore, and Disabled mortality modes, with per-player overrides and configurable death attribution.
+- Death decisions that survive reconnects and server restarts, plus Spectator, Limbo, and dedicated-server ban outcomes.
+- Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
+- Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
+
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/BareMinimumStudios/requiem/releases/tag/v0.1.0
 
 ## Sponsor
 

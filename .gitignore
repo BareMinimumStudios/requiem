@@ -5,3 +5,4 @@
 run/
 *.iml
 *-verification.log
+/logs/
