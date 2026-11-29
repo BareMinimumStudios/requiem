@@ -1,5 +1,7 @@
 {
   "button_hover": { "sounds": ["requiem_cinematics:button_hover"] },
   "button_click": { "sounds": ["requiem_cinematics:button_click"] },
+  "arrival": { "sounds": ["requiem_cinematics:arrival"] },
+  "decision_prompt": { "sounds": ["requiem_cinematics:decision_prompt"] },
   "warp": { "sounds": [{ "name": "requiem_cinematics:warp", "stream": true }] }
 }

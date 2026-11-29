@@ -76,6 +76,10 @@ class RequiemConfig : Config(id("settings")) {
     @NonSync var crossfadeWorldAudio = true
     @NonSync var warpWorldVolume = 0.0
 
+    @NonSync var arrivalSound = "requiem_cinematics:arrival"
+    @NonSync var arrivalVolume = 0.82
+    @NonSync var decisionPromptSound = "requiem_cinematics:decision_prompt"
+    @NonSync var decisionPromptVolume = 0.68
     @NonSync var deathSound = "minecraft:block.amethyst_block.resonate"
     @NonSync var returnSound = "minecraft:block.amethyst_block.chime"
 

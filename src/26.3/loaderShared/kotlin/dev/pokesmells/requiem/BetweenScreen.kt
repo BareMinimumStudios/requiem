@@ -145,7 +145,8 @@ class BetweenScreen(
         if (finalStarted != null) return
         if (!isTransition && !soundPlayed && config.playCinematics) {
             soundPlayed = true
-            RequiemAudio.play(config.deathSound)
+            if (arrival != null) RequiemAudio.play(config.arrivalSound, config.arrivalVolume)
+            else RequiemAudio.play(config.deathSound)
         }
         if (isTransition) {
             addAction(dreamButton((width - 82).coerceAtLeast(0), 10, minOf(72, width.coerceAtLeast(1)), label("skip")) { onClose() })
@@ -342,6 +343,7 @@ class BetweenScreen(
         RequiemAudio.click()
         dialogueStep++
         dialogueChangedAt = age
+        if (!dialoguePending) RequiemAudio.play(config.decisionPromptSound, config.decisionPromptVolume)
     }
 
     private fun drawDialogue(graphics: GuiGraphicsExtractor, clock: Float) {

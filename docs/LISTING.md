@@ -76,6 +76,7 @@ All notable changes to Requiem are documented here. This project follows
 #### Added
 
 - Configurable post-death arrival with a fade to black, a pause, and a fade into The Between before the optional dialogue.
+- Added configurable arrival and decision cues for The Between.
 
 #### Fixed
 
