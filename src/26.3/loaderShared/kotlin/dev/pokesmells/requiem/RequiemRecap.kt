@@ -161,7 +161,7 @@ internal object RequiemRecap {
 
     private fun drawMemory(graphics: GuiGraphicsExtractor, client: Minecraft, frame: Frame, depth: Float, alpha: Float) {
         if (alpha < 0.01f) return
-        val texture = frame.texture ?: id("recap/\${textureId++}").also {
+        val texture = frame.texture ?: id("recap/${textureId++}").also {
             client.textureManager.register(it, DynamicTexture({ "Requiem memory" }, frame.image))
             frame.texture = it
         }

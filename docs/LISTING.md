@@ -73,6 +73,10 @@ All notable changes to Requiem are documented here. This project follows
 
 ### [Unreleased]
 
+#### Fixed
+
+- Fixed a Minecraft 26.3 crash when resurrection first displays a captured memory.
+
 ### [0.1.3] - 2026-11-29
 
 #### Added
