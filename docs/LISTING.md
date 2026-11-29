@@ -76,6 +76,9 @@ All notable changes to Requiem are documented here. This project follows
 #### Fixed
 
 - Fixed a Minecraft 26.3 crash when resurrection first displays a captured memory.
+- Smoothed the 26.3 nebula to remove hard square seams while retaining the pixel stars.
+- Deferred the 26.3 nebula shader until it is first drawn.
+- Fade world sounds and music to silence in The Between, and raise the bundled resurrection cue.
 
 ### [0.1.3] - 2026-11-29
 

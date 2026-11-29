@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 @Mod(MOD_ID)
 class NeoForgeRequiem(bus: IEventBus) {
     init {
-        if (FMLEnvironment.getDist() == Dist.CLIENT) NeoForgeClientPayload.register(bus)
+        if (FMLEnvironment.getDist() == Dist.CLIENT) NeoForgeClientPayload.register()
         bus.addListener { event: FMLCommonSetupEvent -> event.enqueueWork { RequiemSettings.config; Unit } }
         bus.addListener(::registerPayloads)
         RequiemServer.send = PacketDistributor::sendToPlayer

@@ -7,16 +7,21 @@ layout(location = 2) flat in vec2 scene;
 layout(location = 3) flat in vec2 pointer;
 layout(location = 0) out vec4 fragColor;
 
-float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+// Integer lattice coordinates give both neighboring cells exactly the same corner value.
+float hash(ivec2 cell) {
+    uvec2 key = uvec2(cell);
+    uint value = key.x * 0x9e3779b9u + key.y * 0x85ebca6bu;
+    value = (value ^ (value >> 16)) * 0x7feb352du;
+    value = (value ^ (value >> 15)) * 0x846ca68bu;
+    return float((value ^ (value >> 16)) >> 8) * (1.0 / 16777216.0);
 }
 
 float noise(vec2 p) {
-    vec2 i = floor(p);
+    ivec2 i = ivec2(floor(p));
     vec2 f = fract(p);
     f *= f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-               mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
+    return mix(mix(hash(i), hash(i + ivec2(1, 0)), f.x),
+               mix(hash(i + ivec2(0, 1)), hash(i + ivec2(1, 1)), f.x), f.y);
 }
 
 void main() {

@@ -14,7 +14,8 @@ import org.joml.Matrix3x2f
 import kotlin.math.roundToInt
 
 internal object EtherealSky {
-    val pipeline =
+    // The GUI pipeline cache compiles this on first use, after startup shaders finish.
+    private val pipeline =
         RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
             .withLocation(id("pipeline/ethereal"))
             .withVertexShader(id("core/ethereal"))

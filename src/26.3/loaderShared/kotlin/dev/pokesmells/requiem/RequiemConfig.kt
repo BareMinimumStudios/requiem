@@ -70,7 +70,7 @@ class RequiemConfig : Config(id("settings")) {
     @NonSync var warpPeakPitch = 1.12
     @NonSync var warpTailTicks = 28
     @NonSync var crossfadeWorldAudio = true
-    @NonSync var warpWorldVolume = 0.12
+    @NonSync var warpWorldVolume = 0.0
 
     @NonSync var deathSound = "minecraft:block.amethyst_block.resonate"
     @NonSync var returnSound = "minecraft:block.amethyst_block.chime"

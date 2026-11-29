@@ -55,15 +55,17 @@ object RequiemClient {
         ) {
             minecraft.gui.setScreen(LimboScreen())
         }
-        val between = minecraft.gui.screen() as? BetweenScreen
+        val screen = minecraft.gui.screen()
+        val between = screen as? BetweenScreen
         val frame = between?.warpAudioFrame()
-            ?: (minecraft.gui.screen() as? SpectatorFadeScreen)?.audioFrame()
-            ?: (minecraft.gui.screen() as? LimboScreen)?.wakeAudioFrame()
+            ?: (screen as? SpectatorFadeScreen)?.audioFrame()
+            ?: (screen as? LimboScreen)?.wakeAudioFrame()
             ?: limboConnection?.let { WarpAudioFrame(0f, 0f, 0.13f) }
             ?: handoff?.let {
                 if (it.finalDeath) it.screen.warpAudioFrame() else it.screen.primingAudio(it.ticks.toFloat())
             }
-        RequiemAudio.updateWarp(frame, between?.isTransition == true)
+        val inDecision = between?.isTransition == false || screen is FinalDeathScreen || handoff != null
+        RequiemAudio.updateWarp(frame, between?.isTransition == true, inDecision)
     }
 
     private fun advanceHandoff(minecraft: Minecraft) {

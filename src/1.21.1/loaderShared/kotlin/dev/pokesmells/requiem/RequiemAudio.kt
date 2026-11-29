@@ -21,7 +21,7 @@ internal object RequiemAudio {
 
     fun isWorldSound(source: SoundSource) = when (source) {
         SoundSource.AMBIENT, SoundSource.WEATHER, SoundSource.BLOCKS, SoundSource.NEUTRAL,
-        SoundSource.HOSTILE, SoundSource.PLAYERS, SoundSource.RECORDS -> true
+        SoundSource.HOSTILE, SoundSource.PLAYERS, SoundSource.RECORDS, SoundSource.MUSIC -> true
         else -> false
     }
 
@@ -46,7 +46,7 @@ internal object RequiemAudio {
         manager.play(SimpleSoundInstance.forUI(event, pitch, volume.coerceIn(0.0, 1.0).toFloat()))
     }
 
-    fun updateWarp(frame: WarpAudioFrame?, flightStarted: Boolean) {
+    fun updateWarp(frame: WarpAudioFrame?, flightStarted: Boolean, inDecision: Boolean) {
         val minecraft = Minecraft.getInstance()
         if (minecraft.connection == null) {
             warp?.let(minecraft.soundManager::stop)
@@ -57,14 +57,15 @@ internal object RequiemAudio {
             return
         }
         val config = RequiemSettings.config
-        val blend = if (config.crossfadeWorldAudio && !config.muteCinematics && config.playCinematics) {
-            frame?.worldBlend ?: 1f
-        } else {
-            1f
+        val crossfade = config.crossfadeWorldAudio && !config.muteCinematics && config.playCinematics
+        val worldTarget = when {
+            !crossfade -> 1f
+            inDecision -> 0f
+            else -> {
+                val floor = config.warpWorldVolume.coerceIn(0.0, 1.0).toFloat()
+                floor + (1f - floor) * (frame?.worldBlend ?: 1f)
+            }
         }
-        // Keep live channels open even at the quietest setting.
-        val floor = config.warpWorldVolume.coerceIn(0.01, 1.0).toFloat()
-        val worldTarget = floor + (1f - floor) * blend
         worldGain += (worldTarget - worldGain) * 0.45f
         if (abs(worldTarget - worldGain) < 0.001f) worldGain = worldTarget
 

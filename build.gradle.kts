@@ -177,6 +177,9 @@ if (modern) {
 
 tasks.withType<JavaExec>().matching { it.name.startsWith("run") }.configureEach {
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(targetJava)) })
+    if (modern && name.endsWith("Client") && providers.gradleProperty("requiemSafeStartup").isPresent) {
+        jvmArgs("-XX:ActiveProcessorCount=2")
+    }
     workingDir = layout.buildDirectory.dir("run/$name").get().asFile
     doFirst { workingDir.mkdirs() }
 }

@@ -13,6 +13,13 @@ Build with `gradlew.bat build` using Java 21. The Cloche tasks
 `runFabric1211Client`, `runFabric1211Server`, `runNeoforge1211Client`, and
 `runNeoforge1211Server` each have their own directory under `build/run`. Use `-PminecraftTarget=26.3` with Java 25 and replace `1211` with `263` for the 26.3 tasks.
 
+### Windows client startup on Minecraft 26.3
+
+If the client exits during native shader loading, add
+`-XX:ActiveProcessorCount=2` to the launcher profile's Java arguments. For a
+Gradle client run, pass `-PrequiemSafeStartup`. This is optional because it
+limits JVM and game parallelism for the whole client session.
+
 ## Development status
 
 Requiem ships as a mod on both the client and the server. Install the matching
@@ -78,12 +85,12 @@ Set it to 0 to end the warp with the reveal. `returnSound` is the short
 accent at the start of the reveal. Set `muteCinematics` to silence all
 Requiem cues.
 
-With `crossfadeWorldAudio` enabled, world sounds dip as the warp starts and
-gradually return to their normal levels as first person comes into view.
-`warpWorldVolume` sets their quietest level, from 0.01 to 1, and defaults to
-0.12. Minecraft's volume sliders still set the base levels. Music and
-interface sounds keep their usual volume. Muting or disabling cinematics
-also disables the crossfade.
+With `crossfadeWorldAudio` enabled, world sounds and Minecraft music fade to
+silence while you decide in The Between. They gradually return as first
+person comes into view. The optional `warpWorldVolume` floor applies during
+flight and defaults to 0. Minecraft's volume sliders still set the base
+levels. Interface sounds retain their normal volume. Muting or disabling
+cinematics also disables the crossfade.
 
 ## Incapacitated development runs
 
