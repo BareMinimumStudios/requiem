@@ -33,16 +33,16 @@ Change the dialogue, colors, particle density, timing, and sounds. Enable a firs
 
 ## Installation
 
-Use the matching Requiem build on the client and server.
+Use the matching Requiem build on the client and server. Minecraft 1.21.1 uses Java 21, and Minecraft 26.3 uses Java 25.
 
 | Loader | Required dependencies |
 | --- | --- |
 | Fabric | Fabric API, Fabric Language Kotlin, Fzzy Config |
 | NeoForge | Kotlin for Forge, Fzzy Config |
 
-Incapacitated 2.0.1 is optional. Requiem waits for an actual death before opening The Between. A successful revive leaves the player's lives alone. Give-up and overkill were checked on dedicated Fabric and NeoForge servers.
+Incapacitated 2.0.1 is optional on Minecraft 1.21.1. Requiem waits for an actual death before opening The Between. A successful revive leaves the player's lives alone. Give-up and overkill were checked on dedicated Fabric and NeoForge servers.
 
-### Tested setup
+### Minecraft 1.21.1 dependencies
 
 | Component | Fabric | NeoForge |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 
 ## Build from source
 
-Run `gradlew.bat build` on Windows or `./gradlew build` with Java 21. The loader JARs are written to `build/libs`. See the [development and verification notes](DEVELOPMENT.md) for test coverage and Incapacitated test setup.
+Run `gradlew.bat build` on Windows or `./gradlew build` with Java 21. Pass `-PminecraftTarget=26.3` with Java 25 for the newer target. The loader JARs are written to `build/libs`. See the [development and verification notes](DEVELOPMENT.md) for test coverage and Incapacitated test setup.
 
 Requiem uses the internal mod ID `requiem_cinematics`.
 

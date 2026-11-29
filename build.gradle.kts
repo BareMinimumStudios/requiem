@@ -1,6 +1,7 @@
 import net.msrandom.stubs.GenerateStubApi
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     kotlin("jvm") version libs.versions.kotlin
@@ -10,7 +11,20 @@ plugins {
 
 group = providers.gradleProperty("maven_group").get()
 version = providers.gradleProperty("mod_version").get()
+val minecraftTarget = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
+require(minecraftTarget in setOf("1.21.1", "26.3")) { "Unsupported Minecraft version: $minecraftTarget" }
+val modern = minecraftTarget == "26.3"
+val targetSuffix = minecraftTarget.replace(".", "")
+val targetJava = if (modern) 25 else 21
+val fabricLoader = if (modern) "0.19.5" else libs.versions.fabric.loader.get()
+val fabricApi = if (modern) "0.167.0+26.3" else "${libs.versions.fabric.api.get()}+1.21.1"
+val fabricKotlin = if (modern) "1.14.2+kotlin.2.4.21" else libs.versions.fabric.language.kotlin.get()
+val neoforgeLoader = if (modern) "26.3.0.115" else libs.versions.neoforge.loader.get()
+val neoforgeKotlin = if (modern) "6.5.0" else libs.versions.neoforge.language.kotlin.get()
+val fzzyFabric = if (modern) "0.7.7+fix3+26.3" else libs.versions.fzzy.fabric.get()
+val fzzyNeoforge = if (modern) "0.7.7+fix3+26.3+neoforge" else libs.versions.fzzy.neoforge.get()
 val testIncapacitated = providers.gradleProperty("testIncapacitated").isPresent
+require(!modern || !testIncapacitated) { "The Incapacitated test dependency is pinned to Minecraft 1.21.1." }
 
 repositories {
     mavenCentral()
@@ -24,7 +38,7 @@ repositories {
     }
     maven("https://thedarkcolour.github.io/KotlinForForge/")
     maven("https://maven.fzzyhmstrs.me/")
-    if (testIncapacitated) {
+    if (modern || testIncapacitated) {
         maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
     }
 }
@@ -41,27 +55,28 @@ cloche {
         dependencies {
             dependency {
                 modId = "minecraft"
-                version { start = "1.21.1"; end = "1.21.2"; endExclusive = true }
+                version { start = minecraftTarget; end = if (modern) "26.3.1" else "1.21.2"; endExclusive = true }
             }
         }
     }
     common {
-        mixins.from("src/main/resources/requiem_cinematics.mixins.json")
+        mixins.from("src/$minecraftTarget/resources/requiem_cinematics.mixins.json")
         sourceSet.resources.exclude("requiem_cinematics.mixins.json")
-        mappings {
+        if (!modern) mappings {
             official()
             parchment(libs.versions.parchment)
         }
     }
-    fabric("fabric:1.21.1") {
-        minecraftVersion = "1.21.1"
-        loaderVersion = libs.versions.fabric.loader
+    fabric("fabric:$minecraftTarget") {
+        minecraftVersion = minecraftTarget
+        loaderVersion = fabricLoader
         includedClient()
         runs { server(); client() }
         dependencies {
-            fabricApi(libs.versions.fabric.api)
-            modImplementation(libs.fabric.language.kotlin)
-            modImplementation(libs.fzzy.config.fabric)
+            fabricApi(fabricApi.substringBefore('+'))
+            modImplementation("net.fabricmc:fabric-language-kotlin:$fabricKotlin")
+            if (modern) modImplementation("maven.modrinth:fzzy-config:YkOumqzV")
+            else modImplementation(libs.fzzy.config.fabric)
             if (testIncapacitated) {
                 modImplementation(libs.incapacitated.fabric)
                 providers.gradleProperty("incapacitatedNestedMods").orNull?.let { path ->
@@ -71,9 +86,10 @@ cloche {
         }
         metadata {
             dependencies {
-                dependency { modId = "fabric-api"; version(libs.versions.fabric.api.get()) }
-                dependency { modId = "fabric-language-kotlin"; version(libs.versions.fabric.language.kotlin.get()) }
-                dependency { modId = "fzzy_config"; version(libs.versions.fzzy.fabric.get()) }
+                dependency { modId = "java"; version(targetJava.toString()) }
+                dependency { modId = "fabric-api"; version(fabricApi) }
+                dependency { modId = "fabric-language-kotlin"; version(fabricKotlin) }
+                dependency { modId = "fzzy_config"; version(fzzyFabric) }
             }
             entrypoint("main") {
                 adapter.set("kotlin")
@@ -85,37 +101,57 @@ cloche {
             }
         }
     }
-    neoforge("neoforge:1.21.1") {
-        minecraftVersion = "1.21.1"
-        loaderVersion = libs.versions.neoforge.loader
+    neoforge("neoforge:$minecraftTarget") {
+        minecraftVersion = minecraftTarget
+        loaderVersion = neoforgeLoader
         runs { server(); client() }
         dependencies {
-            modImplementation(libs.neoforge.language.kotlin)
-            modImplementation(libs.fzzy.config.neoforge)
+            modImplementation("thedarkcolour:kotlinforforge-neoforge:$neoforgeKotlin")
+            if (modern) modImplementation("maven.modrinth:fzzy-config:FS7j9uST")
+            else modImplementation(libs.fzzy.config.neoforge)
             if (testIncapacitated) modImplementation(libs.incapacitated.neoforge)
         }
         metadata {
+            if (modern) withToml {
+                val toml = asString()
+                val start = toml.indexOf("logoFile =")
+                check(start >= 0) { "Cloche did not generate the Requiem icon field." }
+                toml.replace(start, start + "logoFile".length, "iconFile")
+            }
             modLoader = "kotlinforforge"
-            loaderVersion { start = libs.versions.neoforge.language.kotlin.get() }
+            loaderVersion { start = neoforgeKotlin }
             dependencies {
-                dependency { modId = "neoforge"; version(libs.versions.neoforge.loader.get()) }
-                dependency { modId = "kotlinforforge"; version(libs.versions.neoforge.language.kotlin.get()) }
-                dependency { modId = "fzzy_config"; version(libs.versions.fzzy.neoforge.get()) }
+                dependency { modId = "neoforge"; version(neoforgeLoader) }
+                dependency { modId = "kotlinforforge"; version(neoforgeKotlin) }
+                dependency { modId = "fzzy_config"; version(fzzyNeoforge) }
             }
         }
     }
 }
 
 kotlin {
-    jvmToolchain(21)
-    sourceSets.named("fabric1211") { kotlin.srcDirs("src/fabric/1.21.1/kotlin", "src/loaderShared/kotlin") }
-    sourceSets.named("neoforge1211") { kotlin.srcDirs("src/neoforge/1.21.1/kotlin", "src/loaderShared/kotlin") }
+    jvmToolchain(targetJava)
+    sourceSets.named("main") {
+        // Cloche's common compiler plugin targets the older Kotlin compiler.
+        if (modern) kotlin.setSrcDirs(emptyList<String>())
+        else kotlin.srcDir("src/$minecraftTarget/common/kotlin")
+    }
+    for (loader in listOf("fabric", "neoforge")) {
+        sourceSets.named("$loader$targetSuffix") {
+            kotlin.srcDirs("src/$loader/$minecraftTarget/kotlin", "src/loaderShared/kotlin",
+                "src/$minecraftTarget/loaderShared/kotlin")
+            if (modern) kotlin.srcDirs("src/main/kotlin", "src/$minecraftTarget/common/kotlin")
+        }
+    }
+    sourceSets.named("test") { kotlin.srcDir("src/$minecraftTarget/test/kotlin") }
     @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
-    compilerVersion.set("2.2.20")
-    coreLibrariesVersion = "2.2.20"
+    compilerVersion.set(if (modern) libs.versions.kotlin.get() else "2.2.20")
+    coreLibrariesVersion = if (modern) libs.versions.kotlin.get() else "2.2.20"
 }
 
-tasks.matching { it.name.startsWith("accessWidenFabric1211") }.configureEach {
+sourceSets.named("main") { resources.srcDir("src/$minecraftTarget/resources") }
+
+tasks.matching { !modern && it.name.startsWith("accessWidenFabric1211") }.configureEach {
     dependsOn("generateFabric1211MappingsArtifact")
 }
 tasks.withType<GenerateStubApi>().configureEach {
@@ -124,18 +160,27 @@ tasks.withType<GenerateStubApi>().configureEach {
 
 dependencies {
     testImplementation(kotlin("test-junit5", "2.2.20"))
-    testImplementation(files(sourceSets.named("neoforge1211").map { it.compileClasspath }))
+    testImplementation(files(sourceSets.named("neoforge$targetSuffix").map { it.compileClasspath }))
+    if (modern) testImplementation(files(sourceSets.named("neoforge$targetSuffix").map { it.output }))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
+if (modern) {
+    tasks.named<KotlinCompile>("compileTestKotlin") {
+        compilerOptions.freeCompilerArgs.add(layout.buildDirectory.dir("classes/kotlin/neoforge$targetSuffix").map {
+            "-Xfriend-paths=${it.asFile.absolutePath}"
+        })
+    }
+}
 
 
 
 tasks.withType<JavaExec>().matching { it.name.startsWith("run") }.configureEach {
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(targetJava)) })
     workingDir = layout.buildDirectory.dir("run/$name").get().asFile
     doFirst { workingDir.mkdirs() }
 }
 
-tasks.withType<Jar>().matching { it.name == "fabric1211Jar" || it.name == "neoforge1211Jar" }.configureEach {
+tasks.withType<Jar>().matching { it.name == "fabric${targetSuffix}Jar" || it.name == "neoforge${targetSuffix}Jar" }.configureEach {
     from("LICENSE") { into("META-INF/licenses") }
 }

@@ -52,14 +52,14 @@ Requiem replaces Minecraft’s death screen with **The Between**, a quiet place 
 
 ## Installation
 
-Install the matching Requiem build on each client and on the server for multiplayer.
+Install the matching Requiem build on each client and on the server for multiplayer. Minecraft 1.21.1 uses Java 21, and Minecraft 26.3 uses Java 25.
 
 | Loader | Required dependencies |
 | --- | --- |
 | Fabric | Fabric API, Fabric Language Kotlin, Fzzy Config |
 | NeoForge | Kotlin for Forge, Fzzy Config |
 
-**Incapacitated 2.0.1** is optional. A successful revive does not spend a life. Give-up and overkill were tested on dedicated servers with both loaders.
+**Incapacitated 2.0.1** is optional on Minecraft 1.21.1. A successful revive does not spend a life. Give-up and overkill were tested on dedicated servers with both loaders.
 
 ## Links and support
 
@@ -72,6 +72,12 @@ All notable changes to Requiem are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### [Unreleased]
+
+### [0.1.3] - 2026-11-29
+
+#### Added
+
+- Minecraft 26.3 targets for Fabric and NeoForge, including a migration path for existing Requiem mortality data.
 
 #### Changed
 
@@ -107,7 +113,8 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BareMinimumStudios/requiem/releases/tag/v0.1.0

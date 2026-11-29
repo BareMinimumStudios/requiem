@@ -11,7 +11,7 @@ Repository is the user-selected BareMinimumStudios/requiem checkout. Display nam
 
 Build with `gradlew.bat build` using Java 21. The Cloche tasks
 `runFabric1211Client`, `runFabric1211Server`, `runNeoforge1211Client`, and
-`runNeoforge1211Server` each have their own directory under `build/run`.
+`runNeoforge1211Server` each have their own directory under `build/run`. Use `-PminecraftTarget=26.3` with Java 25 and replace `1211` with `263` for the 26.3 tasks.
 
 ## Development status
 
@@ -56,7 +56,7 @@ immediate highlights, a static sky, and a short fade with no camera movement.
 A world can enable the first-join sequence independently of its death rules.
 
 `showLastMoments` displays up to twelve recent first-person world frames,
-newest first. They recede and crossfade faster toward the end.
+newest first. The last frame holds briefly before the earlier frames flicker faster and recede.
 Each frame is at most 128 pixels along its longest edge and stays in client
 memory. The HUD is excluded.
 

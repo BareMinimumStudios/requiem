@@ -1,6 +1,9 @@
 param(
     [string]$Version,
 
+    [ValidateSet("1.21.1", "26.3")]
+    [string]$GameVersion = "1.21.1",
+
     [switch]$Offline
 )
 
@@ -29,7 +32,7 @@ try {
     }
 
     $wrapper = if ($IsWindows) { '.\gradlew.bat' } else { './gradlew' }
-    $arguments = @('build', '--console=plain', "-Pmod_version=$Version")
+    $arguments = @('build', '--console=plain', "-Pmod_version=$Version", "-PminecraftTarget=$GameVersion")
     if ($Offline) { $arguments += '--offline' }
     & $wrapper @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed.' }
@@ -37,7 +40,7 @@ try {
     $icon = 'assets/requiem_cinematics/icon.png'
     $expectedIcon = (Get-FileHash -LiteralPath 'src/main/resources/assets/requiem_cinematics/icon.png').Hash
     $jars = foreach ($loader in 'fabric', 'neoforge') {
-        $jar = Get-Item -LiteralPath "build/libs/Requiem-$Version-$loader-1.21.1.jar"
+        $jar = Get-Item -LiteralPath "build/libs/Requiem-$Version-$loader-$GameVersion.jar"
         $archive = [IO.Compression.ZipFile]::OpenRead($jar.FullName)
         try {
             $metadata = if ($loader -eq 'fabric') { 'fabric.mod.json' } else { 'META-INF/neoforge.mods.toml' }
@@ -51,7 +54,9 @@ try {
                     throw "Unexpected Fabric metadata in $($jar.Name)"
                 }
             } else {
-                foreach ($pair in @{ modId = 'requiem_cinematics'; version = $Version; logoFile = $icon }.GetEnumerator()) {
+                $iconField = if ($GameVersion -eq '26.3') { 'iconFile' } else { 'logoFile' }
+                $expected = @{ modId = 'requiem_cinematics'; version = $Version; $iconField = $icon }
+                foreach ($pair in $expected.GetEnumerator()) {
                     $pattern = '(?m)^\s*' + $pair.Key + '\s*=\s*"' + [regex]::Escape($pair.Value) + '"\s*$'
                     if ($body -cnotmatch $pattern) { throw "Unexpected NeoForge $($pair.Key) in $($jar.Name)" }
                 }
@@ -65,12 +70,11 @@ try {
         } finally { $archive.Dispose() }
     }
 
-    $stage = New-Item -ItemType Directory -Path "build/release/$Version" -Force
-
+    $stage = New-Item -ItemType Directory -Path "build/release/$Version/$GameVersion" -Force
 
     $stagedJars = foreach ($loader in 'fabric', 'neoforge') {
-        $source = $jars | Where-Object Name -CEQ "Requiem-$Version-$loader-1.21.1.jar"
-        $name = "Requiem-$Version+1.21.1-$loader.jar"
+        $source = $jars | Where-Object Name -CEQ "Requiem-$Version-$loader-$GameVersion.jar"
+        $name = "Requiem-$Version+$GameVersion-$loader.jar"
         $target = Join-Path $stage.FullName $name
         Copy-Item -LiteralPath $source.FullName -Destination $target -Force
         Get-Item -LiteralPath $target
@@ -82,7 +86,7 @@ try {
     }
     $checksums | Set-Content -LiteralPath (Join-Path $stage.FullName 'SHA256SUMS') -Encoding utf8
     if ($env:GITHUB_OUTPUT) {
-        Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$Version" -Encoding utf8
+        Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value @("version=$Version", "game-version=$GameVersion") -Encoding utf8
     }
     Write-Host "Verified release files staged in $($stage.FullName)"
 } finally { Pop-Location }
