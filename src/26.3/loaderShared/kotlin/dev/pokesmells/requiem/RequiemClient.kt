@@ -128,6 +128,8 @@ object RequiemClient {
             if (minecraft.gui.screen() is BetweenScreen) minecraft.gui.setScreen(null)
             return
         }
-        minecraft.gui.setScreen(BetweenScreen(next.payload, next.send, starClock))
+        minecraft.gui.setScreen(BetweenScreen(next.payload, next.send, starClock).also { screen ->
+            if (current != null && next.payload.presentation == DeathPresentation.TRANSITION) screen.inheritSky(current.screen)
+        })
     }
 }

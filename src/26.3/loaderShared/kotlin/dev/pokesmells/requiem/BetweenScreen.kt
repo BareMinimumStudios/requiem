@@ -52,6 +52,8 @@ class BetweenScreen(
     private var pointerX = 0.5f
     private var pointerY = 0.5f
     private var pointerClock = 0f
+    private var lastSkyClock = starClockOffset
+    private var inheritedSky = false
     private val dialoguePending get() = dialogueStep < dialogue.size
     private val twinkleHoldTicks = config.twinkleHoldTicks.coerceIn(0, 80)
 
@@ -90,34 +92,42 @@ class BetweenScreen(
     }
 
     fun starClockAtHandoff(elapsed: Float): Float =
-        starClockOffset + (finalStarted ?: returnStarted ?: age) + elapsed
+        maxOf(lastSkyClock, starClockOffset + (finalStarted ?: returnStarted ?: age) + elapsed)
 
-    internal fun starClock() = starClockOffset + age
+    internal fun starClock() = maxOf(lastSkyClock, starClockOffset + age)
+
+    internal fun inheritSky(source: BetweenScreen): BetweenScreen {
+        pointerX = source.pointerX
+        pointerY = source.pointerY
+        inheritedSky = true
+        return this
+    }
 
     fun renderHandoff(graphics: GuiGraphicsExtractor, clock: Float) {
-        renderStarField(graphics, starClockAtHandoff(clock))
+        lastSkyClock = starClockAtHandoff(clock)
+        renderStarField(graphics, lastSkyClock)
     }
 
     internal fun renderStarField(graphics: GuiGraphicsExtractor, clock: Float, reveal: Float = 0f) {
         val width = graphics.guiWidth()
         val height = graphics.guiHeight()
         val opacity = 1f - reveal
-        graphics.fillGradient(0, 0, width, height, tinted(0x03040c, opacity), tinted(config.skyColor, opacity))
+        graphics.fillGradient(0, 0, width, height, tinted(0x070814, opacity), tinted(config.skyColor, opacity))
         if (!config.plainInterface) {
-            if (config.etherealSky) EtherealSky.render(graphics, if (reducedMotion) 0f else clock, opacity, config.accentColor)
-            drawParticles(graphics, width, height, clock, 1f - smoothStep(reveal), null)
+            if (config.etherealSky) EtherealSky.render(graphics, if (reducedMotion) 0f else clock, opacity, config.accentColor, pointerX, pointerY)
+            drawParticles(graphics, width, height, clock, 1f - smoothStep(reveal), null, if (config.cursorStarDrift && !reducedMotion) 1f else 0f)
         }
     }
 
     @Suppress("DEPRECATION")
     private fun drawParticles(
         graphics: GuiGraphicsExtractor, width: Int, height: Int, skyClock: Float,
-        opacity: Float, flightTicks: Float?, cursor: Boolean = false,
+        opacity: Float, flightTicks: Float?, cursorStrength: Float = 0f,
     ) {
         run {
             particles.draw(graphics, width, height, skyClock, opacity, flightTicks, reducedMotion,
                 config.starCount, config.starColor, config.accentColor, config.colorfulStars,
-                if (cursor) pointerX * width else null, pointerY * height)
+                if (cursorStrength > 0f) pointerX * width else null, pointerY * height, cursorStrength)
         }
     }
 
@@ -227,7 +237,8 @@ class BetweenScreen(
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         val renderPartial = minecraft?.deltaTracker?.getGameTimeDeltaPartialTick(false) ?: partialTick
         if (finalStarted != null) {
-            renderStarField(graphics, starClockOffset + sceneClock(renderPartial))
+            lastSkyClock = starClockOffset + sceneClock(renderPartial)
+            renderStarField(graphics, lastSkyClock)
             return
         }
         val clock = sceneClock(renderPartial)
@@ -236,29 +247,37 @@ class BetweenScreen(
         val windup = returnStarted?.let { smoothStep((clock - it) / (twinkleHoldTicks - 1).coerceAtLeast(1)) } ?: 0f
         val darkness = if (isTransition) 1f - reveal else emergence
         val flightTicks = if (isTransition && !reducedMotion) clock else null
-        val cursor = !isTransition && !reducedMotion && config.cursorStarDrift
-        if (cursor) {
+        lastSkyClock = maxOf(lastSkyClock, starClockOffset + clock)
+        val flightStart = if (isTransition) StarFlight.stretch(clock) else 0f
+        val cursorStrength = if (!reducedMotion && config.cursorStarDrift && (!isTransition || inheritedSky)) {
+            1f - flightStart
+        } else 0f
+        if (!isTransition && returnStarted == null && cursorStrength > 0f) {
             val amount = (1f - exp(-(clock - pointerClock).coerceIn(0f, 4f) * 0.28f))
             pointerX += ((mouseX.toFloat() / width.coerceAtLeast(1)).coerceIn(0f, 1f) - pointerX) * amount
             pointerY += ((mouseY.toFloat() / height.coerceAtLeast(1)).coerceIn(0f, 1f) - pointerY) * amount
         }
         pointerClock = clock
         val controls = when {
-            isTransition -> 1f - reveal
+            isTransition -> (1f - reveal) * if (reducedMotion) 1f else smoothStep(clock / 18f)
             dialoguePending -> 0f
             reducedMotion -> 1f
             else -> smoothStep((clock - dialogueChangedAt - 4f) / 12f) * (1f - windup)
         }
 
-        val skyTop = if (isTransition) 0x03040c else 0x070814
+        val skyTop = when {
+            !isTransition -> 0x070814
+            inheritedSky -> mixRgb(0x070814, 0x03040c, flightStart)
+            else -> 0x03040c
+        }
         graphics.fillGradient(0, 0, width, height, tinted(skyTop, darkness), tinted(config.skyColor, darkness))
         if (!config.plainInterface) {
             val starlight = if (isTransition) 1f - smoothStep((reveal - 0.16f) / 0.84f) else darkness
             if (config.etherealSky) {
-                EtherealSky.render(graphics, if (reducedMotion) 0f else starClockOffset + clock,
+                EtherealSky.render(graphics, if (reducedMotion) 0f else lastSkyClock,
                     darkness, config.accentColor, pointerX, pointerY)
             }
-            drawParticles(graphics, width, height, starClockOffset + clock, starlight, flightTicks, cursor)
+            drawParticles(graphics, width, height, lastSkyClock, starlight, flightTicks, cursorStrength)
         }
         actionButtons.forEach {
             it.visible = controls > 0.05f

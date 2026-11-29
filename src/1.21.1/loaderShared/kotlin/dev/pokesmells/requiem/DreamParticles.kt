@@ -25,6 +25,7 @@ internal class DreamParticles {
         graphics: GuiGraphics, width: Int, height: Int, skyClock: Float,
         opacity: Float, flightTicks: Float?, reducedMotion: Boolean, count: Int,
         color: Int, accent: Int, colorful: Boolean, pointerX: Float? = null, pointerY: Float = 0f,
+        cursorStrength: Float = 1f,
     ) {
         val anchorCount = count.coerceIn(0, 600)
         if (opacity <= 0f || anchorCount == 0) return
@@ -84,7 +85,7 @@ internal class DreamParticles {
                 val dy = headY - pointerY
                 val distance = if (abs(dx) < pointerRadius && abs(dy) < pointerRadius) hypot(dx, dy) else 0f
                 if (distance in 0.01f..<pointerRadius) {
-                    val push = 8f * smoothStep(1f - distance / pointerRadius) * distance / (distance + 12f)
+                    val push = 8f * cursorStrength * smoothStep(1f - distance / pointerRadius) * distance / (distance + 12f)
                     headX += dx * push / distance
                     headY += dy * push / distance
                 }
