@@ -70,7 +70,12 @@ memory. The HUD is excluded.
 The decision dialogue waits for a click, Enter, or Space between each line.
 Customize the opening question with `disorientedText` and the choices with
 the existing text settings. `varyDecisionDialogue` enables a short alternate
-thought. Turn off `playDecisionDialogue` to show the choices immediately.
+thought. With both `playDecisionArrival` and `playDecisionDialogue` enabled,
+the world fades to black, pauses, and fades into The Between before the
+dialogue starts. Set `playDecisionArrival` to false to start with dialogue.
+Set `playDecisionDialogue` to false to go straight to the choices.
+The three opening durations are `decisionWorldFadeTicks`,
+`decisionArrivalPauseTicks`, and `decisionSkyFadeTicks`.
 Plain interface and reduced motion also go directly to the choices.
 
 ## Client audio

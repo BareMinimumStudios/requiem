@@ -44,8 +44,13 @@ class BetweenScreen(
     } else {
         emptyList()
     }
+    private val arrival = if (dialogue.isNotEmpty() && config.playDecisionArrival) {
+        DecisionArrival(config.decisionWorldFadeTicks.coerceIn(0, 100),
+            config.decisionArrivalPauseTicks.coerceIn(0, 100), config.decisionSkyFadeTicks.coerceIn(1, 100))
+    } else null
+    private val arrivalEnd = arrival?.duration ?: 0
     private var dialogueStep = 0
-    private var dialogueChangedAt = 0
+    private var dialogueChangedAt = arrivalEnd
     private var dialogueKeyHeld = false
     private var pointerX = 0.5f
     private var pointerY = 0.5f
@@ -241,7 +246,7 @@ class BetweenScreen(
         }
         val clock = sceneClock(renderPartial)
         val reveal = if (isTransition) timing.reveal(clock) else 0f
-        val emergence = if (isTransition || reducedMotion) 1f else smoothStep(clock / 14f)
+        val emergence = arrival?.stars(clock) ?: 1f
         val windup = returnStarted?.let { smoothStep((clock - it) / (twinkleHoldTicks - 1).coerceAtLeast(1)) } ?: 0f
         val darkness = if (isTransition) 1f - reveal else emergence
         val flightTicks = if (isTransition && !reducedMotion) clock else null
@@ -259,7 +264,7 @@ class BetweenScreen(
         val controls = when {
             isTransition -> (1f - reveal) * if (reducedMotion) 1f else smoothStep(clock / 18f)
             dialoguePending -> 0f
-            reducedMotion -> 1f
+            reducedMotion || dialogue.isEmpty() -> 1f - windup
             else -> smoothStep((clock - dialogueChangedAt - 4f) / 12f) * (1f - windup)
         }
 
@@ -267,6 +272,9 @@ class BetweenScreen(
             !isTransition -> 0x070814
             inheritedSky -> mixRgb(0x070814, 0x03040c, flightStart)
             else -> 0x03040c
+        }
+        if (arrival != null && clock < arrivalEnd) {
+            graphics.fill(0, 0, width, height, tinted(0, arrival.blackout(clock)))
         }
         graphics.fillGradient(0, 0, width, height, tinted(skyTop, darkness), tinted(config.skyColor, darkness))
         if (!config.plainInterface) {
@@ -283,7 +291,7 @@ class BetweenScreen(
             it.setAlpha(controls)
         }
         if (isTransition) RequiemRecap.render(graphics, view.transaction, clock, timing.revealStart)
-        if (dialoguePending) drawDialogue(graphics, clock)
+        if (dialoguePending && clock >= arrivalEnd) drawDialogue(graphics, clock)
         if (!isTransition && controls > 0.05f) {
             val textColor = tinted(config.textColor, controls)
             val pose = graphics.pose()
@@ -304,13 +312,13 @@ class BetweenScreen(
         if (!dialoguePending || button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(mouseX, mouseY, button)
         }
-        advanceDialogue()
+        if (age > arrivalEnd) advanceDialogue()
         return true
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         if ((dialoguePending || dialogueKeyHeld) && isDialogueKey(keyCode)) {
-            if (!dialogueKeyHeld) advanceDialogue()
+            if (!dialogueKeyHeld && age > arrivalEnd) advanceDialogue()
             dialogueKeyHeld = true
             return true
         }

@@ -35,6 +35,10 @@ class RequiemConfig : Config(id("settings")) {
     @NonSync var showLastMoments = true
     @NonSync var title = "The Between"
     @NonSync var playDecisionDialogue = true
+    @NonSync var playDecisionArrival = true
+    @NonSync var decisionWorldFadeTicks = 12
+    @NonSync var decisionArrivalPauseTicks = 8
+    @NonSync var decisionSkyFadeTicks = 18
     @NonSync var varyDecisionDialogue = true
     @NonSync var etherealSky = true
     @NonSync var cursorStarDrift = true

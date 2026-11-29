@@ -73,6 +73,10 @@ All notable changes to Requiem are documented here. This project follows
 
 ### [Unreleased]
 
+#### Added
+
+- Configurable post-death arrival with a fade to black, a pause, and a fade into The Between before the optional dialogue.
+
 #### Fixed
 
 - Fixed a Minecraft 26.3 crash when resurrection first displays a captured memory.
