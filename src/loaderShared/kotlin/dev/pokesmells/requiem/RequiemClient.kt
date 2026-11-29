@@ -66,28 +66,29 @@ object RequiemClient {
         RequiemAudio.updateWarp(frame, between?.isTransition == true)
     }
 
+    private fun advanceHandoff(minecraft: Minecraft) {
+        val active = handoff ?: return
+        if (minecraft.connection !== active.connection) {
+            handoff = null
+        } else if (++active.ticks > 240) {
+            handoff = null
+            active.screen.cancelHandoff()
+        } else if (pending == null && (minecraft.screen == null || minecraft.screen is DeathScreen)) {
+            minecraft.setScreen(active.screen)
+        }
+    }
+
     private fun advancePresentation(minecraft: Minecraft) {
-        handoff?.let {
-            if (minecraft.connection !== it.connection) {
-                handoff = null
-            } else if (++it.ticks > 240) {
-                handoff = null
-                it.screen.cancelHandoff()
-            } else if (pending == null && (minecraft.screen == null || minecraft.screen is DeathScreen)) {
-                minecraft.setScreen(it.screen)
-            }
-        }
+        if (pending?.connection !== minecraft.connection) pending = null
+        advanceHandoff(minecraft)
         val next = pending ?: return
-        if (minecraft.connection !== next.connection) {
-            pending = null
-            return
-        }
         if (minecraft.level == null || minecraft.player == null || minecraft.screen is ReceivingLevelScreen) return
+
         pending = null
-        RequiemRecap.present(minecraft, next.payload)
-        val current = handoff
-        val starClock = current?.let { it.screen.starClockAtHandoff(it.ticks.toFloat()) } ?: 0f
+        val current = handoff?.takeIf { it.screen.isDecisionFor(next.payload.transaction) }
         handoff = null
+        val starClock = current?.let { it.screen.starClockAtHandoff(it.ticks.toFloat()) } ?: 0f
+        RequiemRecap.present(minecraft, next.payload)
         val config = RequiemSettings.config
         if (next.payload.presentation == DeathPresentation.LIMBO) {
             if (limboConnection !== next.connection && config.playCinematics) {
@@ -108,7 +109,7 @@ object RequiemClient {
         if (next.payload.presentation == DeathPresentation.CLOSE) {
             val screen = minecraft.screen
             val transaction = next.payload.transaction
-            if (current?.finalDeath == true && current.screen.isDecisionFor(transaction) &&
+            if (current?.finalDeath == true &&
                 minecraft.player?.isSpectator == true && config.playCinematics && !config.plainInterface
             ) {
                 minecraft.setScreen(SpectatorFadeScreen(current.screen, starClock))

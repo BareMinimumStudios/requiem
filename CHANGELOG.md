@@ -10,6 +10,17 @@ All notable changes to Requiem are documented here. This project follows
 
 - Updated Requiem to the Bare Minimum License v1.1.
 
+## [0.1.2] - 2026-11-29
+
+### Changed
+
+- Scale memory captures before GPU readback while keeping the 128-pixel limit and soft edges.
+- Scope resurrection and final-death handoffs to the matching death transaction.
+
+### Fixed
+
+- Skip failed memory captures so they do not interrupt rendering.
+
 ## [0.1.1] - 2026-11-27
 
 ### Changed
@@ -27,6 +38,7 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BareMinimumStudios/requiem/releases/tag/v0.1.0

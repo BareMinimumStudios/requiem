@@ -1,14 +1,33 @@
 package dev.pokesmells.requiem
 
+import com.mojang.blaze3d.pipeline.RenderTarget
+import com.mojang.blaze3d.pipeline.TextureTarget
+import com.mojang.blaze3d.platform.GlStateManager
 import com.mojang.blaze3d.platform.NativeImage
+import com.mojang.logging.LogUtils
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
-import net.minecraft.client.Screenshot
+
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.multiplayer.ClientPacketListener
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.resources.ResourceLocation
+import org.lwjgl.opengl.GL11C.GL_COLOR_BUFFER_BIT
+import org.lwjgl.opengl.GL11C.GL_COLOR_CLEAR_VALUE
+import org.lwjgl.opengl.GL11C.GL_PACK_ALIGNMENT
+import org.lwjgl.opengl.GL11C.GL_VIEWPORT
+import org.lwjgl.opengl.GL11C.glGetFloatv
+import org.lwjgl.opengl.GL11C.glGetIntegerv
+import org.lwjgl.opengl.GL11C.GL_LINEAR
+import org.lwjgl.opengl.GL11C.GL_SCISSOR_TEST
+import org.lwjgl.opengl.GL11C.GL_TEXTURE_BINDING_2D
+import org.lwjgl.opengl.GL11C.glIsEnabled
+import org.lwjgl.opengl.GL30C.GL_DRAW_FRAMEBUFFER
+import org.lwjgl.opengl.GL30C.GL_DRAW_FRAMEBUFFER_BINDING
+import org.lwjgl.opengl.GL30C.GL_READ_FRAMEBUFFER
+import org.lwjgl.opengl.GL30C.GL_READ_FRAMEBUFFER_BINDING
+import org.lwjgl.system.MemoryStack
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -27,7 +46,10 @@ internal object RequiemRecap {
         }
     }
 
+    private val logger = LogUtils.getLogger()
     private val frames = ArrayDeque<Frame>(MAX_FRAMES)
+    private var captureTarget: TextureTarget? = null
+    private var captureFailed = false
     private var connection: ClientPacketListener? = null
     private var level: ClientLevel? = null
     private var transaction: UUID? = null
@@ -39,7 +61,12 @@ internal object RequiemRecap {
     }
 
     fun tick(client: Minecraft) {
-        if (connection !== client.connection || !enabled() || returning && client.screen !is BetweenScreen) {
+        if (connection !== client.connection || !enabled()) {
+            clear(client)
+            captureTarget?.destroyBuffers()
+            captureTarget = null
+            captureFailed = false
+        } else if (returning && client.screen !is BetweenScreen) {
             clear(client)
         }
         connection = client.connection
@@ -59,19 +86,73 @@ internal object RequiemRecap {
         val now = System.nanoTime()
         if (now - lastSample < SAMPLE_NS) return
         lastSample = now
-        Screenshot.takeScreenshot(client.mainRenderTarget).use { full ->
-            val ratio = minOf(1.0, MAX_EDGE.toDouble() / maxOf(full.width, full.height))
-            val image = NativeImage((full.width * ratio).roundToInt().coerceAtLeast(1),
-                (full.height * ratio).roundToInt().coerceAtLeast(1), false)
+        val source = client.mainRenderTarget
+        if (source.viewWidth <= 0 || source.viewHeight <= 0 || source.frameBufferId < 0) return
+        val image = try {
+            readMemory(source)
+        } catch (failure: RuntimeException) {
+            if (!captureFailed) logger.warn("Could not capture a Requiem memory frame", failure)
+            captureFailed = true
+            return
+        }
+        captureFailed = false
+        if (frames.size == MAX_FRAMES) frames.removeFirst().close(client)
+        frames.addLast(Frame(image, now))
+    }
+
+    private fun readMemory(source: RenderTarget): NativeImage {
+        val ratio = minOf(1.0, MAX_EDGE.toDouble() / maxOf(source.viewWidth, source.viewHeight))
+        val width = (source.viewWidth * ratio).roundToInt().coerceAtLeast(1)
+        val height = (source.viewHeight * ratio).roundToInt().coerceAtLeast(1)
+        val readFramebuffer = GlStateManager._getInteger(GL_READ_FRAMEBUFFER_BINDING)
+        val drawFramebuffer = GlStateManager._getInteger(GL_DRAW_FRAMEBUFFER_BINDING)
+        val texture = GlStateManager._getInteger(GL_TEXTURE_BINDING_2D)
+        val packAlignment = GlStateManager._getInteger(GL_PACK_ALIGNMENT)
+        val scissor = glIsEnabled(GL_SCISSOR_TEST)
+        val image = NativeImage(width, height, false)
+        try {
+            val target = targetFor(width, height)
+
+            GlStateManager._disableScissorTest()
+            GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, source.frameBufferId)
+            GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target.frameBufferId)
+            GlStateManager._glBlitFrameBuffer(
+                0, 0, source.viewWidth, source.viewHeight, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR,
+            )
+            RenderSystem.bindTexture(target.colorTextureId)
+            image.downloadTexture(0, false)
+            image.flipY()
+            soften(image)
+            return image
+        } catch (failure: RuntimeException) {
+            image.close()
+            throw failure
+        } finally {
+            if (scissor) GlStateManager._enableScissorTest() else GlStateManager._disableScissorTest()
+            GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, readFramebuffer)
+            GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, drawFramebuffer)
+            RenderSystem.bindTexture(texture)
+            GlStateManager._pixelStore(GL_PACK_ALIGNMENT, packAlignment)
+        }
+    }
+
+    private fun targetFor(width: Int, height: Int): TextureTarget {
+        val existing = captureTarget
+        if (existing != null && existing.width == width && existing.height == height) return existing
+        // Allocating a vanilla render target also changes the viewport and clear color.
+        MemoryStack.stackPush().use { stack ->
+            val viewport = stack.mallocInt(4)
+            val clearColor = stack.mallocFloat(4)
+            glGetIntegerv(GL_VIEWPORT, viewport)
+            glGetFloatv(GL_COLOR_CLEAR_VALUE, clearColor)
             try {
-                full.resizeSubRectTo(0, 0, full.width, full.height, image)
-                soften(image)
-            } catch (failure: RuntimeException) {
-                image.close()
-                throw failure
+                existing?.destroyBuffers()
+                captureTarget = null
+                return TextureTarget(width, height, false, Minecraft.ON_OSX).also { captureTarget = it }
+            } finally {
+                GlStateManager._viewport(viewport[0], viewport[1], viewport[2], viewport[3])
+                GlStateManager._clearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3])
             }
-            if (frames.size == MAX_FRAMES) frames.removeFirst().close(client)
-            frames.addLast(Frame(image, now))
         }
     }
 

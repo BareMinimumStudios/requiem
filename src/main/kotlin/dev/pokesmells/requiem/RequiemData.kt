@@ -51,7 +51,7 @@ class RequiemData : SavedData() {
             server.overworld().dataStorage.computeIfAbsent(factory, "requiem_cinematics")
 
         @Suppress("UNUSED_PARAMETER")
-        private fun load(tag: CompoundTag, registries: HolderLookup.Provider): RequiemData {
+        internal fun load(tag: CompoundTag, registries: HolderLookup.Provider): RequiemData {
             val result = RequiemData()
             val players = tag.getCompound("players")
             for (key in players.allKeys) {

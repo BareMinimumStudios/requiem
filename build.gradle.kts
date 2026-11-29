@@ -124,6 +124,7 @@ tasks.withType<GenerateStubApi>().configureEach {
 
 dependencies {
     testImplementation(kotlin("test-junit5", "2.2.20"))
+    testImplementation(files(sourceSets.named("neoforge1211").map { it.compileClasspath }))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
