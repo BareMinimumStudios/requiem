@@ -47,6 +47,15 @@ internal object RequiemAudio {
     }
 
     fun updateWarp(frame: WarpAudioFrame?, flightStarted: Boolean) {
+        val minecraft = Minecraft.getInstance()
+        if (minecraft.connection == null) {
+            warp?.let(minecraft.soundManager::stop)
+            warp = null
+            warpTailTicks = 0
+            playedBundledCue = false
+            worldGain = 1f
+            return
+        }
         val config = RequiemSettings.config
         val blend = if (config.crossfadeWorldAudio && !config.muteCinematics && config.playCinematics) {
             frame?.worldBlend ?: 1f
@@ -61,8 +70,7 @@ internal object RequiemAudio {
 
         val audioEnabled = !config.muteCinematics && config.playCinematics
         if (frame == null || !audioEnabled) {
-            val connected = Minecraft.getInstance().connection != null
-            if (!audioEnabled || !connected) warp?.release(6, shorten = true)
+            if (!audioEnabled) warp?.release(6, shorten = true)
             else warp?.release(if (warpTailTicks > 0) warpTailTicks else 6)
             warpTailTicks = 0
             if (frame == null) playedBundledCue = false
@@ -77,7 +85,7 @@ internal object RequiemAudio {
         val pitch = if (bundled) 1f else start + (peak - start) * frame.pitchProgress
         if (warp == null || warp?.isStopped == true || warp?.isReleasing == true) {
             if (target <= 0f || bundled && (!flightStarted || playedBundledCue)) return
-            val manager = Minecraft.getInstance().soundManager
+            val manager = minecraft.soundManager
             val event = soundEvent(manager, config.warpSound) ?: return
             warp?.release(6, shorten = true)
             warp = WarpPlayback(event, pitch, repeat = !bundled).also(manager::play)
