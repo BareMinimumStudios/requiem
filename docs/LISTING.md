@@ -13,7 +13,7 @@
 <a href="https://github.com/BareMinimumStudios/requiem"><img src="https://img.shields.io/github/stars/BareMinimumStudios/requiem?style=for-the-badge&amp;labelColor=242B49&amp;color=364775" alt="Stars" height="28"></a>
 </p>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21</strong></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 and 26.3 · Fabric + NeoForge</strong></p>
 
 *Where… am I?*
 
@@ -28,7 +28,7 @@ Requiem replaces Minecraft’s death screen with **The Between**, a quiet place 
 - **Return or decide later.** Lives are unlimited by default, and the counter is hidden. A pending choice survives reconnects and server restarts.
 - **Set the stakes.** Choose Unlimited, Limited, Hardcore, or Disabled. Configure which PvP, mob, and environmental deaths count, with exceptions by player UUID or name.
 - **Choose a final outcome.** Confirm final death to enter Spectator, wait in Limbo for an operator to release you, or trigger a dedicated-server ban, depending on the server’s settings.
-- **Make The Between your own.** Adjust the dialogue, starfield, timing, and audio. Fading memories are optional and held in memory. Reduced motion, standard buttons, and muted cinematics are available.
+- **Make The Between your own.** Choose a fade into The Between, click-through dialogue, or a direct jump to the choices. Adjust the starfield, timing, and audio. Fading memories are optional and held in memory. Reduced motion, standard buttons, and muted cinematics are available.
 
 ## In game
 
@@ -73,28 +73,26 @@ All notable changes to Requiem are documented here. This project follows
 
 ### [Unreleased]
 
-#### Added
-
-- Configurable post-death arrival with a fade to black, a pause, and a fade into The Between before the optional dialogue.
-- Added configurable arrival and decision cues for The Between.
-
-#### Fixed
-
-- Fixed a Minecraft 26.3 crash when resurrection first displays a captured memory.
-- Smoothed the 26.3 nebula to remove hard square seams while retaining the pixel stars.
-- Deferred the 26.3 nebula shader until it is first drawn.
-- Fade world sounds and music to silence in The Between, and raise the bundled resurrection cue.
-
 ### [0.1.3] - 2026-11-29
 
 #### Added
 
-- Minecraft 26.3 targets for Fabric and NeoForge, including a migration path for existing Requiem mortality data.
+- Minecraft 26.3 targets for Fabric and NeoForge, including migration for existing Requiem mortality data.
+- Configurable fade to black, arrival pause, and fade into The Between. Arrival and click-through dialogue can be disabled independently.
+- Configurable arrival and decision cues for The Between.
 
 #### Changed
 
 - Updated Requiem to the Bare Minimum License v1.1.
-- Sharpened the opening memory sequence with a longer hold, then accelerated the flicker and retreat during lightspeed.
+- Held the first memories longer, then sped up their flicker and retreat into lightspeed.
+- Slowed the nebula shimmer and smoothed the transition from the decision screen into lightspeed.
+- Faded world sounds and music to silence in The Between and raised the bundled resurrection cue.
+
+#### Fixed
+
+- Fixed a Minecraft 26.3 crash when resurrection first displays a captured memory.
+- Removed hard square seams in the Minecraft 26.3 nebula while retaining the pixel stars.
+- Deferred initialization of the Minecraft 26.3 nebula shader until it is first drawn.
 
 ### [0.1.2] - 2026-11-29
 

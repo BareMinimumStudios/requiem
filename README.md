@@ -2,7 +2,7 @@
 
 <img src="docs/assets/requiem-banner.png" alt="Requiem pixel lettering beside a faceted eye and three shards over in-game lightspeed trails" width="100%">
 
-**Minecraft 1.21.1 · Fabric + NeoForge · Java 21**
+**Minecraft 1.21.1 and 26.3 · Fabric + NeoForge**
 
 [License](LICENSE) · [Mod page and changelog](docs/LISTING.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Community](https://discord.gg/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells)
 
@@ -14,7 +14,7 @@
 
 A few stars come into focus. A question appears. *Where… am I?*
 
-Requiem replaces the usual death screen with a quiet space called The Between. Click through a short dialogue, then choose whether to return to the world or decide later. When you return, faint glimpses of your last moments play newest first and recede as the stars stretch into lightspeed. The camera settles into first person as the soundtrack gives way to the sounds around you.
+Requiem replaces the usual death screen with a quiet space called The Between. By default, the world fades to black, pauses, and gives way to a starfield. Click through a short dialogue, then choose whether to return to the world or decide later. When you return, faint glimpses of your last moments play newest first and recede as the stars stretch into lightspeed. The camera settles into first person as the soundtrack gives way to the sounds around you.
 
 The glimpses come from your own play session. They’re low-resolution on purpose, held in memory, and never written to disk by Requiem.
 
@@ -57,6 +57,7 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 
 - Set `mortality` and `defaultLives` for the server default. Changing the starting allocation preserves existing life records.
 - In `playerOverrides`, use a UUID or case-insensitive username with a value such as `LIMITED:3`, `HARDCORE`, `UNLIMITED`, or `DISABLED`. UUIDs take priority.
+- Set `playDecisionArrival` and `playDecisionDialogue` independently to control the arrival fade and dialogue before the choices. Adjust `decisionWorldFadeTicks`, `decisionArrivalPauseTicks`, and `decisionSkyFadeTicks` to tune the arrival.
 - Use `showLivesRemaining` to display the balance, `showLastMoments` to control memories, and `firstJoinCinematic` to enable the arrival sequence.
 - Use `/requiem release <online player> <lives>` to release a player from Limbo and set their limited-mode allocation. On an integrated server, the ban policy falls back to Spectator.
 
