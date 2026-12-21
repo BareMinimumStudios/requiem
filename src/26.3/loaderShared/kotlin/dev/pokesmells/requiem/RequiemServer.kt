@@ -172,25 +172,30 @@ object RequiemServer {
         return player.level().server.playerList.getPlayer(player.uuid)
     }
 
+    internal fun finishRelease(player: ServerPlayer, record: PlayerRecord, spectate: Boolean) {
+        val server = player.level().server
+        deliveries.remove(player.uuid)
+        limboJoins.remove(player.uuid)
+        server.overworld().dataStorage.saveAndJoin()
+        val active = respawnIfDead(player) ?: return
+        active.setGameMode(if (spectate) GameType.SPECTATOR else server.defaultGameType)
+        record.pending?.let { closeDecision(active, it) }
+        if (record.finalPolicy == FinalPolicy.LIMBO) {
+            sendLimbo(active, active.uuid, DeathPresentation.LIMBO_EXIT)
+        }
+    }
+
     fun registerCommands(dispatcher: CommandDispatcher<CommandSourceStack>) {
         dispatcher.register(Commands.literal("requiem")
+            .then(releaseBannedCommand(Commands.hasPermission(Commands.LEVEL_ADMINS)) { it.overworld().dataStorage.saveAndJoin() })
             .then(Commands.literal("release").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("player", EntityArgument.player())
                     .then(Commands.argument("lives", IntegerArgumentType.integer(1)).executes { context ->
                         val player = EntityArgument.getPlayer(context, "player")
                         val data = RequiemData.get(player.level().server)
                         val record = data.record(player.uuid)
-                        val pending = record.pending
                         data.update(player.uuid, PlayerRecord(IntegerArgumentType.getInteger(context, "lives"), introSeen = true))
-                        deliveries.remove(player.uuid)
-                        limboJoins.remove(player.uuid)
-                        respawnIfDead(player)?.let { active ->
-                            active.setGameMode(player.level().server.defaultGameType)
-                            pending?.let { closeDecision(active, it) }
-                            if (record.finalPolicy == FinalPolicy.LIMBO) {
-                                sendLimbo(active, active.uuid, DeathPresentation.LIMBO_EXIT)
-                            }
-                        }
+                        finishRelease(player, record, false)
                         1
                     }))))
     }

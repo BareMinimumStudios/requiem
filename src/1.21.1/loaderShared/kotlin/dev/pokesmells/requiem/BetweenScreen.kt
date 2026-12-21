@@ -33,18 +33,11 @@ class BetweenScreen(
     private var livesLabel: Component? = null
     private val reducedMotion = !config.playCinematics || config.reducedMotion || config.plainInterface
     private val timing = CinematicTiming.forSettings(reducedMotion, config.warpTicks, config.revealTicks)
-    private val dialogue = if (!isTransition && !reducedMotion && config.playDecisionDialogue) {
-        val opening = Component.literal(config.disorientedText)
-        if (config.varyDecisionDialogue) {
-            val thoughts = listOf("thought_place", "thought_alive", "thought_here")
-            listOf(Component.literal("…"), opening, label(thoughts[Math.floorMod(view.transaction.hashCode(), thoughts.size)]))
-        } else {
-            listOf(Component.literal("…"), Component.literal("…"), opening)
-        }
-    } else {
-        emptyList()
-    }
-    private val arrival = if (dialogue.isNotEmpty() && config.playDecisionArrival) {
+    private val showIntro = !isTransition && !reducedMotion
+    private val dialogue = if (showIntro && config.playDecisionDialogue) {
+        config.decisionDialogue(view.transaction)
+    } else emptyList()
+    private val arrival = if (showIntro && config.playDecisionArrival) {
         DecisionArrival(config.decisionWorldFadeTicks.coerceIn(0, 100),
             config.decisionArrivalPauseTicks.coerceIn(0, 100), config.decisionSkyFadeTicks.coerceIn(1, 100))
     } else null
@@ -199,7 +192,7 @@ class BetweenScreen(
     }
 
     private fun addAction(button: Button) {
-        if (dialoguePending) {
+        if (dialoguePending || age < arrivalEnd) {
             button.visible = false
             button.active = false
         }
@@ -227,6 +220,9 @@ class BetweenScreen(
 
     override fun tick() {
         age++
+        if (age == arrivalEnd && dialogue.isEmpty()) {
+            RequiemAudio.play(config.decisionPromptSound, config.decisionPromptVolume)
+        }
         if (isTransition && !soundPlayed && age >= timing.revealStart.coerceAtLeast(1)) {
             soundPlayed = true
             RequiemAudio.play(config.returnSound, 0.20)
@@ -265,7 +261,7 @@ class BetweenScreen(
         val controls = when {
             isTransition -> (1f - reveal) * if (reducedMotion) 1f else smoothStep(clock / 18f)
             dialoguePending -> 0f
-            reducedMotion || dialogue.isEmpty() -> 1f - windup
+            dialogue.isEmpty() && arrival == null -> 1f - windup
             else -> smoothStep((clock - dialogueChangedAt - 4f) / 12f) * (1f - windup)
         }
 

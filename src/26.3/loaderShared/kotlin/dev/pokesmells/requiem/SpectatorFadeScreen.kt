@@ -18,7 +18,7 @@ internal class SpectatorFadeScreen(
     override fun tick() {
         if (age == 0) RequiemAudio.play(config.finalDeathSound, 0.22, 0.72f)
         age++
-        if (age > holdTicks + fadeTicks || minecraft?.player?.isSpectator != true) onClose()
+        if (age > holdTicks + fadeTicks || minecraft.player?.isSpectator != true) onClose()
     }
 
     private fun reveal(clock: Float): Float = smoothStep((clock - holdTicks) / fadeTicks)
@@ -26,7 +26,7 @@ internal class SpectatorFadeScreen(
     internal fun audioFrame() = WarpAudioFrame(0f, 0f, reveal(age.toFloat()))
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val partial = minecraft?.deltaTracker?.getGameTimeDeltaPartialTick(false) ?: partialTick
+        val partial = minecraft.deltaTracker.getGameTimeDeltaPartialTick(false)
         val clock = (age - 1).coerceAtLeast(0) + partial.coerceIn(0f, 1f)
         between.renderStarField(graphics, startClock + clock * 0.72f, reveal(clock))
         if (holdTicks > 0 && config.finalDeathThought.isNotBlank()) {

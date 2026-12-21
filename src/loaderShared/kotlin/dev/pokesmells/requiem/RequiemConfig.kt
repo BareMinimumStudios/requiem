@@ -5,12 +5,9 @@ import me.fzzyhmstrs.fzzy_config.api.ConfigApi
 import me.fzzyhmstrs.fzzy_config.config.Config
 import me.fzzyhmstrs.fzzy_config.validation.collection.ValidatedStringMap
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedString
-import net.minecraft.resources.Identifier
 import java.util.Locale
 
 const val MOD_ID = "requiem_cinematics"
-
-fun id(path: String): Identifier = Identifier.fromNamespaceAndPath(MOD_ID, path)
 
 class RequiemConfig : Config(id("settings")) {
     var mortality = MortalityMode.UNLIMITED
@@ -20,6 +17,7 @@ class RequiemConfig : Config(id("settings")) {
     var chargeEnvironmentalDeaths = true
     var creditRecentAttacker = true
     var allowVoluntaryFinalDeath = false
+    var allowSoloLimboWake = true
     var allowDeferredDecision = true
     var permanentDeathPolicy = FinalPolicy.SPECTATOR
     var respawn = RespawnMode.MANUAL
@@ -43,6 +41,9 @@ class RequiemConfig : Config(id("settings")) {
     @NonSync var etherealSky = true
     @NonSync var cursorStarDrift = true
     @NonSync var disorientedText = "Where… am I?"
+    @NonSync var thoughtPlaceText = ""
+    @NonSync var thoughtAliveText = ""
+    @NonSync var thoughtHereText = ""
     @NonSync var subtitle = "What will you do?"
     @NonSync var returnText = "Will you return to existence?"
     @NonSync var finalText = "Will you embrace eternity?"

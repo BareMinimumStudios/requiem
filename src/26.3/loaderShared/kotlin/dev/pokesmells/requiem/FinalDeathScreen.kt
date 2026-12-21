@@ -53,7 +53,7 @@ internal class FinalDeathScreen(
         if (config.plainInterface) {
             super.extractBackground(graphics, mouseX, mouseY, partialTick)
         } else {
-            val partial = minecraft?.deltaTracker?.getGameTimeDeltaPartialTick(false) ?: partialTick
+            val partial = minecraft.deltaTracker.getGameTimeDeltaPartialTick(false)
             between.renderStarField(graphics, startClock + (age - 1).coerceAtLeast(0) + partial)
         }
     }

@@ -179,15 +179,15 @@ internal object RequiemRecap {
     private fun soften(image: NativeImage) {
         val width = image.width
         val height = image.height
-        val xFade = feather(width)
-        val yFade = feather(height)
+        val xFade = MemoryFilter.horizontalFade(width)
+        val yFade = MemoryFilter.verticalFade(height)
         // Smooth the low-resolution pixels before tinting and feathering the memory.
         for (y in 0 until height) {
             var left = image.getPixel(0, y)
             var center = left
             for (x in 0 until width) {
                 val right = if (x + 1 < width) image.getPixel(x + 1, y) else center
-                blurPixels[y * width + x] = blurSample(left, center, right)
+                blurPixels[y * width + x] = MemoryFilter.blurSample(left, center, right)
                 left = center
                 center = right
             }
@@ -197,7 +197,7 @@ internal object RequiemRecap {
             val row = y * width
             val below = (y + 1).coerceAtMost(height - 1) * width
             for (x in 0 until width) {
-                val pixel = blurSample(blurPixels[above + x], blurPixels[row + x], blurPixels[below + x])
+                val pixel = MemoryFilter.blurSample(blurPixels[above + x], blurPixels[row + x], blurPixels[below + x])
                 val red = pixel ushr 16 and 255
                 val green = pixel ushr 8 and 255
                 val blue = pixel and 255
@@ -209,18 +209,6 @@ internal object RequiemRecap {
                     (((green * 3 + gray) / 4) shl 8) or ((blue * 3 + gray) / 4))
             }
         }
-    }
-
-    private fun blurSample(before: Int, center: Int, after: Int): Int {
-        // The unused bytes leave room for each weighted channel sum to carry.
-        val redBlueMask = 0x00ff00ff
-        val redBlue = (before and redBlueMask) + 2 * (center and redBlueMask) + (after and redBlueMask)
-        val green = (before and 0x0000ff00) + 2 * (center and 0x0000ff00) + (after and 0x0000ff00)
-        return ((redBlue ushr 2) and redBlueMask) or ((green ushr 2) and 0x0000ff00)
-    }
-
-    private fun feather(size: Int) = FloatArray(size) { index ->
-        smoothStep(minOf(index, size - 1 - index) / (size * 0.18f))
     }
 
     private fun clear(client: Minecraft) {

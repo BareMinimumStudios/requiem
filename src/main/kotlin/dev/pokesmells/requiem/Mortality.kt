@@ -71,6 +71,12 @@ data class PlayerRecord(
     val finalPolicy: FinalPolicy? = null,
     val introSeen: Boolean = false,
 ) {
+    fun leaveSoloLimbo(hardcoreWorld: Boolean): PlayerRecord {
+        if (finalPolicy != FinalPolicy.LIMBO || pending != null) return this
+        if (hardcoreWorld) return copy(finalPolicy = FinalPolicy.SPECTATOR)
+        return copy(finalPolicy = null, remainingLives = remainingLives?.coerceAtLeast(1))
+    }
+
     fun decide(id: UUID, choice: Decision): PlayerRecord {
         val death = pending ?: return this
         if (id != death.id) return this

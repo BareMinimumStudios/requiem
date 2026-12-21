@@ -12,6 +12,21 @@ class MortalityTest {
     private val player = UUID.randomUUID()
 
     @Test
+    fun soloWakeRestoresAtMostOneSpentLifeAndCannotBeRepeated() {
+        val exhausted = PlayerRecord(0, finalPolicy = FinalPolicy.LIMBO, introSeen = true)
+        val awake = exhausted.leaveSoloLimbo(false)
+        assertEquals(PlayerRecord(1, introSeen = true), awake)
+        assertEquals(awake, awake.leaveSoloLimbo(false))
+        assertEquals(3, exhausted.copy(remainingLives = 3).leaveSoloLimbo(false).remainingLives)
+        assertNull(exhausted.copy(remainingLives = null).leaveSoloLimbo(false).remainingLives)
+        assertEquals(FinalPolicy.SPECTATOR, exhausted.leaveSoloLimbo(true).finalPolicy)
+        for (policy in listOf(FinalPolicy.SPECTATOR, FinalPolicy.BAN)) {
+            val locked = exhausted.copy(finalPolicy = policy)
+            assertEquals(locked, locked.leaveSoloLimbo(false))
+        }
+    }
+
+    @Test
     fun unlimitedAndDisabled() {
         val empty = PlayerRecord()
         val unlimited = assertNotNull(MortalityRules().begin(player, "Alex", DeathCause.MOB, empty).pending)

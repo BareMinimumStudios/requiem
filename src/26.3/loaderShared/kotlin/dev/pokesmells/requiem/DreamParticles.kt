@@ -12,20 +12,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sin
-import kotlin.random.Random
 
 internal class DreamParticles {
-    private data class Layer(val brightness: Float, val size: Int)
-    private data class Star(val x: Float, val y: Float, val phase: Float, val rate: Float)
-
-    private val layers = listOf(Layer(0.63f, 1), Layer(0.82f, 1), Layer(0.98f, 2))
-    private val stars = Random(2871).let { random ->
-        List(1800) {
-            Star((random.nextFloat() - 0.5f) * 2.15f, (random.nextFloat() - 0.5f) * 2.15f,
-                random.nextFloat(), 0.08f + random.nextFloat() * 0.13f)
-        }
-    }
-
     fun draw(
         graphics: GuiGraphicsExtractor, width: Int, height: Int, skyClock: Float,
         opacity: Float, flightTicks: Float?, reducedMotion: Boolean, count: Int,
@@ -44,8 +32,8 @@ internal class DreamParticles {
         val trails = ArrayList<Trail>()
 
         for (index in 0 until limit) {
-            val star = stars[index]
-            val layer = layers[index % layers.size]
+            val star = StarField.stars[index]
+            val layer = StarField.layers[index % StarField.layers.size]
             val anchored = index < anchorCount
             val initialDepth = if (anchored) StarFlight.anchorDepth(index, anchorCount, star.phase)
                 else StarFlight.initialDepth(index - anchorCount, anchorCount * 2, star.phase)

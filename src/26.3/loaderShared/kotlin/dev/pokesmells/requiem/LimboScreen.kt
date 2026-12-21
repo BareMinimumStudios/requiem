@@ -1,5 +1,6 @@
 package dev.pokesmells.requiem
 
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.PauseScreen
@@ -34,13 +35,25 @@ internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.l
 
     override fun init() {
         if (wakeStart != null) return
+        val client = Minecraft.getInstance()
+        val server = client.singleplayerServer
+        val playerId = client.player?.uuid
         val buttonWidth = minOf(112, width.coerceAtLeast(1))
-        addRenderableWidget(dreamButton((width - buttonWidth) / 2, (height - 34).coerceAtLeast(0),
+        val x = (width - buttonWidth) / 2
+        val y = (height - 34).coerceAtLeast(0)
+        if (server != null && playerId != null && server.allowsSoloWake()) {
+            val key = if (server.isHardcore) "limbo_spectate" else "limbo_wake"
+            addRenderableWidget(dreamButton(x, (y - 24).coerceAtLeast(0), buttonWidth,
+                Component.translatable("requiem_cinematics.$key")) {
+                server.execute { server.leaveSoloLimbo(playerId) }
+            })
+        }
+        addRenderableWidget(dreamButton(x, y,
             buttonWidth, Component.translatable("requiem_cinematics.limbo_menu")) { onClose() })
     }
 
     override fun onClose() {
-        minecraft?.gui?.setScreen(if (wakeStart == null) PauseScreen(true) else null)
+        minecraft.gui.setScreen(if (wakeStart == null) PauseScreen(true) else null)
     }
 
     override fun tick() {
@@ -51,7 +64,7 @@ internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.l
 
     @Suppress("DEPRECATION")
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val partial = minecraft?.deltaTracker?.getGameTimeDeltaPartialTick(false) ?: partialTick
+        val partial = minecraft.deltaTracker.getGameTimeDeltaPartialTick(false)
         val clock = (age - 1).coerceAtLeast(0) + partial.coerceIn(0f, 1f)
         val time = if (reducedMotion) 0f else clock * 0.55f
         val waking = wakeStart?.let { (clock - it).coerceAtLeast(0f) }
