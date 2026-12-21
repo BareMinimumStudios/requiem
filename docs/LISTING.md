@@ -17,38 +17,46 @@
 
 *Where… am I?*
 
-Requiem replaces Minecraft’s death screen with **The Between**, a quiet place to decide whether to return. Choose to wake up and your last moments flicker past in reverse. The stars stretch into lightspeed, the camera eases back into first person, and the sounds of the world return.
+The forest fades. Stars drift around your cursor. In **The Between**, you can take a moment before deciding whether to return. Click through the questions at your own pace, or leave the decision for another day. It’ll be waiting when you reconnect, even after a server restart.
 
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/requiem-resurrection.gif" alt="Resurrection in Minecraft, from streaming stars to first person in the rain" width="1080">
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/the-between.webp" alt="A forest fades into a shifting starfield as the dialogue gives way to three choices." width="736">
 </p>
 
-## How it works
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4">Watch all three paths with in-game audio · 2 min 53 sec · MP4</a></p>
 
-- **Return or decide later.** Lives are unlimited by default, and the counter is hidden. A pending choice survives reconnects and server restarts.
-- **Set the stakes.** Choose Unlimited, Limited, Hardcore, or Disabled. Configure which PvP, mob, and environmental deaths count, with exceptions by player UUID or name.
-- **Choose a final outcome.** Confirm final death to enter Spectator, wait in Limbo for an operator to release you, or trigger a dedicated-server ban, depending on the server’s settings.
-- **Make The Between your own.** Choose a fade into The Between, click-through dialogue, or a direct jump to the choices. Adjust the starfield, timing, and audio. Fading memories are optional and held in memory. Reduced motion, standard buttons, and muted cinematics are available.
+## Return to the world
 
-## In game
+Your last moments play in reverse. The memories flicker faster and shrink into the distance as the stars stretch into lightspeed. The world comes back into earshot, then into view.
 
-**The Between**
-
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/requiem-the-between.jpg" alt="The Between’s blue starfield and resurrection choices" width="1080">
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/resurrection.webp" alt="Fading memories recede into lightspeed before the camera settles among trees in first person." width="736">
 </p>
 
-**Lightspeed**
+## When a life ends
 
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/requiem-lightspeed.jpg" alt="Starlight streaks past a fading memory during resurrection" width="1080">
+Final death takes a second click to confirm. Your world’s rules decide what follows.
+
+**Spectator** lets you rise above the trees and keep watching the world.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/spectator.webp" alt="The stars fade after confirmation and the camera floats above the forest at sunset." width="736">
 </p>
 
-**Back in the world**
+**Limbo** holds you in a quieter sky. In multiplayer, an operator can guide you back. In a private world, choose **Wake up** to return on your own. Vanilla Hardcore offers **Spectate**.
 
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/requiem-first-person.jpg" alt="Minecraft first-person view in the rain after resurrection" width="1080">
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/limbo.webp" alt="The player enters Limbo and wakes up in the forest after an operator releases them." width="736">
 </p>
+
+Dedicated servers can also choose a ban as the final outcome.
+
+## Make it yours
+
+- **Lives** are unlimited and hidden by default. Choose Limited, Hardcore, or Disabled, with exceptions by UUID or username.
+- **Death rules** let you count PvP, mob, and environmental deaths separately.
+- **Presentation** includes custom dialogue, sounds, colors, and an optional first-join cinematic. Skip the fade or the dialogue independently.
+- **Memories** stay in memory at low resolution. Turn them off, reduce motion, mute cinematics, or switch to standard buttons.
 
 ## Installation
 
@@ -72,6 +80,23 @@ All notable changes to Requiem are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### [Unreleased]
+
+### [0.1.4] - 2026-12-21
+
+#### Added
+
+- Private world owners can leave Limbo without cheats. Wake up with at least one limited life, or spectate in vanilla Hardcore. Set `allowSoloLimboWake` to false to require an operator.
+- Dedicated server admins can clear an offline Requiem ban with `/requiem release-banned <uuid> <lives>` before using Minecraft’s `/pardon <name>`.
+
+#### Fixed
+
+- Each of the three questions after “Where… am I?” now has its own text setting, including “How long have I been here?” ([#1](https://github.com/BareMinimumStudios/requiem/issues/1)). Leave an override blank to use the translation from your language pack.
+- The arrival fade now works when dialogue is off. Disable both options to go straight to the choices.
+
+#### Changed
+
+- Reuse the starfield layout across screens and the soft edges of captured memories until the frame dimensions change.
+- Updated the Gradle wrapper to 9.9.4.
 
 ### [0.1.3] - 2026-11-29
 
@@ -123,7 +148,8 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.0...v0.1.1
