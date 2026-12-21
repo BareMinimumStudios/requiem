@@ -4,7 +4,7 @@
 
 **Minecraft 1.21.1 and 26.3 · Fabric + NeoForge**
 
-[License](LICENSE) · [Mod page and changelog](docs/LISTING.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Community](https://discord.gg/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells)
+[License](LICENSE) · [Mod page](docs/MOD_PAGE.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Community](https://discord.gg/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells)
 
 </div>
 
@@ -22,7 +22,7 @@ The glimpses come from your own play session. They’re low-resolution on purpos
 <img src="docs/assets/gameplay/the-between.webp" width="736" alt="The forest fades into The Between, where stars drift around the player’s choices.">
 </p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4">Full walkthrough with sound · 2 min 53 sec</a> · <a href="docs/LISTING.md#when-a-life-ends">Spectator and Limbo previews</a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4">Full walkthrough with sound · 2 min 53 sec</a> · <a href="docs/MOD_PAGE.md#when-a-life-ends">Spectator and Limbo previews</a></p>
 
 ## Decide what death costs
 
