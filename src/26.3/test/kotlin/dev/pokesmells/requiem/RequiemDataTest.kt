@@ -17,6 +17,18 @@ class RequiemDataTest {
     private val player = UUID.fromString("e3a98571-4305-44de-9fba-3dce37c464b6")
 
     @Test
+    fun fallingAfterAHitKeepsBothTheMemoryAndTheCharge() {
+        val rules = MortalityRules(mode = MortalityMode.LIMITED, defaultLives = 4,
+            chargedCauses = setOf(DeathCause.PLAYER))
+        val record = rules.begin(player, "Alex", DeathCause.PLAYER, PlayerRecord(), echo = DeathEcho.FALL)
+        val restored = reload(record.decide(record.pending!!.id, Decision.DEFER))
+        val pending = assertNotNull(restored.pending)
+        assertEquals(3, restored.remainingLives)
+        assertEquals(DeathCause.PLAYER, pending.cause)
+        assertEquals(DeathEcho.FALL, pending.echo)
+    }
+
+    @Test
     fun restoredVisitRetainsThePairAndPreviousHistory() {
         val rules = MortalityRules(voluntaryFinalDeath = true, finalPolicy = FinalPolicy.LIMBO)
         val first = rules.begin(player, "Alex", DeathCause.MOB, PlayerRecord()).rememberDeath(5000, 2400, 72000)
@@ -99,6 +111,7 @@ class RequiemDataTest {
         assertEquals(id, restored.id)
         assertEquals(true, restored.deferredDecision)
         assertEquals(DeathCause.MOB, restored.cause)
+        assertEquals(DeathEcho.HUNT, restored.echo)
         assertEquals("adventure", restored.previousGameMode)
         assertEquals(23, restored.automaticDelaySeconds)
         assertEquals(2, record.remainingLives)

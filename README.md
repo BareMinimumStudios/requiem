@@ -73,26 +73,28 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 ### The Between remembers
 
 <p align="center" style="text-align: center;">
-<img src="docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye forms above a lavender reply on the player’s second visit to The Between." width="736" style="width: min(100%, 736px);">
+<img src="docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye and shards glow as The Between answers a memory of falling." width="736" style="width: min(100%, 736px);">
 </p>
 
-Upgrade the server and clients together for 0.2.0. The server owns visit history. Each pending choice keeps a single context and variation. Reconnecting or choosing later does not reroll the line. The encounter can reflect a quick return, a long life, a new record, returning from Limbo or an earlier voluntary final death. The last life and final death take priority.
+Upgrade the server and clients together for 0.2.1. The server owns visit history. Each pending choice keeps a single context and variation. Reconnecting or choosing later does not reroll the line. The encounter can reflect a quick return, a long life, a new record, returning from Limbo or an earlier voluntary final death. The last life and final death take priority.
 
 | Setting | What it does |
 | --- | --- |
 | `rememberVisits` | Server setting. Defaults to true. Turning it off clears a player’s history on their next qualifying death. |
 | `quickReturnSeconds`, `longLifeDays` | By default, under 120 seconds counts as a quick return. Three Minecraft days of survival counts as a long absence. Uses the vanilla time-since-death statistic. |
 | `betweenVoice`, `replyChance` | Choose `MIXED`, `GENTLE`, `WRY`, `MYSTERIOUS` or `SILENT`. Chance is a percentage, default 100. |
+| `deathReflections` | After the first reply, add one more thought and response about the last sensation before death. Disable this for the shorter exchange. |
 | `textColor`, `betweenColor`, `lifeHints` | Set the two speaker colors. Disable hints to avoid last-life warnings. The numeric counter is separate. |
 | `skyQuality` | `HIGH` adds a second cloud layer. `STANDARD` simplifies it. `LIGHT` uses the gradient and particles without the nebula shader. |
-| `eyeConstellation`, `eyeChance`, `eyeSize` | Enable the eye, choose a percentage of replies (default 60), and scale it from 0.4 to 2. |
+| `eyeConstellation`, `eyeChance`, `eyeSize`, `eyeBlink` | Enable the eye, choose a percentage of replies (default 60), scale it from 0.4 to 2 and toggle blinking. |
 | `auroraStrength`, `skyResponse`, `bloomStrength` | Control the ribbons, the lavender response and the pixel glow. Zero disables each effect. |
 | `skyDrift`, `dustCount`, `cursorGravity`, `constellationFrequency` | Tune the movement, particle density, cursor pull and passing constellations. |
 | `finalColor`, `limboColor`, `wakeColor` | Choose colors for Spectator, Limbo and waking up. |
 | `lowFlash`, `reducedMotion`, `plainInterface` | Reduce animation and disable fast recall, or use a simple screen. |
-| Sound settings | Set `voiceVolume`, `windVolume`, `constellationVolume`, `droneVolume`, `limboVolume`, `finalDeathVolume` and `wakeVolume` between 0 and 1. Sound IDs use the corresponding `Sound` suffix, with `windLeftSound` and `windRightSound` for stereo wind. |
+| `betweenAmbience`, `ambienceVolume`, `ambienceFadeTicks` | Choose a looping sound, adjust the gain from 0 to 1 and set the fade from 6 to 120 ticks. Zero volume silences the loop. |
+| Sound settings | Set `voiceVolume`, `droneVolume`, `limboVolume`, `finalDeathVolume` and `wakeVolume` between 0 and 1. Sound IDs use the corresponding `Sound` suffix. Enable `vanillaChimes` to hear the older amethyst cues. |
 
-Resource packs can replace [the dialogue](src/main/resources/assets/requiem_cinematics/lang/en_us.json) at `assets/requiem_cinematics/lang/en_us.json`. Each context has four paired thoughts and twelve responses. For example, `requiem_cinematics.dialogue.soon.thought.1` pairs with `soon.reply.1`, `soon.reply.5` and `soon.reply.9` under the same prefix, for gentle, wry and mysterious replies respectively. Keep the number paired when translating. A custom `disorientedText` replaces the randomized opening. The original silent monologue uses the settings below.
+Resource packs can replace [the dialogue](src/main/resources/assets/requiem_cinematics/lang/en_us.json) at `assets/requiem_cinematics/lang/en_us.json`. Each context has four paired thoughts and twelve responses. For example, `requiem_cinematics.dialogue.soon.thought.1` pairs with `soon.reply.1`, `soon.reply.5` and `soon.reply.9` under the same prefix, for gentle, wry and mysterious replies respectively. Keep the number paired when translating. Each of the 15 death situations has four follow-ups. Match `requiem_cinematics.echo.water.thought.0` with `requiem_cinematics.echo.water.reply.0`, for example. A player pushed off a cliff can remember falling even when the server charges a PvP death. No death message or attacker name appears. A custom `disorientedText` replaces the randomized opening. The original silent monologue uses the settings below.
 
 | Dialogue setting | Default question |
 | --- | --- |

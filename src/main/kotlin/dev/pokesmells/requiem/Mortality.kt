@@ -29,6 +29,7 @@ data class MortalityRules(
         previous: PlayerRecord,
         transaction: UUID = UUID.randomUUID(),
         previousGameMode: String? = null,
+        echo: DeathEcho = DeathEcho.of("", cause),
     ): PlayerRecord {
         if (previous.pending != null || previous.finalPolicy != null) return previous
         val override = overrides[player.toString()] ?: overrides[name.lowercase(Locale.ROOT)]
@@ -44,7 +45,7 @@ data class MortalityRules(
             remainingLives = if (effectiveMode == MortalityMode.LIMITED) remaining else previous.remainingLives,
             pending = PendingDeath(
                 transaction, cause, remaining, voluntaryFinalDeath, deferredDecision, finalPolicy,
-                respawnMode, automaticDelaySeconds.coerceIn(0, 600), previousGameMode,
+                respawnMode, automaticDelaySeconds.coerceIn(0, 600), previousGameMode, echo,
             ),
         )
     }
@@ -60,6 +61,7 @@ data class PendingDeath(
     val respawnMode: RespawnMode,
     val automaticDelaySeconds: Int,
     val previousGameMode: String? = null,
+    val echo: DeathEcho = DeathEcho.of("", cause),
 ) {
     val canReturn get() = lives != 0
     val canFinalize get() = !canReturn || voluntaryFinalDeath

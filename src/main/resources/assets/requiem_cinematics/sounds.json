@@ -32,16 +32,6 @@
       "requiem_cinematics:voice"
     ]
   },
-  "wind_left": {
-    "sounds": [
-      "requiem_cinematics:wind_left"
-    ]
-  },
-  "wind_right": {
-    "sounds": [
-      "requiem_cinematics:wind_right"
-    ]
-  },
   "deep": {
     "sounds": [
       "requiem_cinematics:deep"
@@ -52,9 +42,9 @@
       "requiem_cinematics:wake"
     ]
   },
-  "crystal": {
+  "stillness": {
     "sounds": [
-      "requiem_cinematics:crystal"
+      "requiem_cinematics:stillness"
     ]
   }
 }

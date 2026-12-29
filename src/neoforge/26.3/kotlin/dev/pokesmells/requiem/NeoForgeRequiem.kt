@@ -35,7 +35,7 @@ class NeoForgeRequiem(bus: IEventBus) {
     }
 
     private fun registerPayloads(event: RegisterPayloadHandlersEvent) {
-        val registrar = event.registrar("2")
+        val registrar = event.registrar("3")
         registrar.playToServer(DeathChoice.TYPE, DeathChoice.CODEC) { message, context ->
             (context.player() as? ServerPlayer)?.let { RequiemServer.decide(it, message) }
         }

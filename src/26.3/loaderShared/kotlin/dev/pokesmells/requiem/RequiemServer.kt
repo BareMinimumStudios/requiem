@@ -36,6 +36,7 @@ object RequiemServer {
         val current = data.record(player.uuid)
         val updated = config.rules().begin(
             player.uuid, player.gameProfile.name, cause, current,
+            echo = DeathEcho.of(source.msgId, cause),
             previousGameMode = player.gameMode.gameModeForPlayer.name.lowercase(Locale.ROOT),
         )
         if (updated == current) return
@@ -108,8 +109,9 @@ object RequiemServer {
             }
             deliveries[player.uuid] = Delivery(pending.id, if (delay >= 0 && pending.canReturn) time + delay else -1)
             send(player, DeathView(pending.id, pending.lives ?: -1, pending.cause, pending.canFinalize, pending.deferredDecision,
-                encounter = record.memory.encounter, variation = if (record.memory.visits == 0)
-                    Math.floorMod(pending.id.hashCode(), 12) else record.memory.variation))
+                encounter = record.memory.encounter, echo = pending.echo,
+                variation = if (record.memory.visits == 0) Math.floorMod(pending.id.hashCode(), 12)
+                    else record.memory.variation))
             return
         }
         if (delivery.due >= 0 && time >= delivery.due) decide(player, DeathChoice(pending.id, Decision.RETURN))

@@ -65,7 +65,7 @@ object RequiemClient {
                 if (it.finalDeath) it.screen.warpAudioFrame() else it.screen.primingAudio(it.ticks.toFloat())
             }
         val inDecision = between?.isTransition == false || screen is FinalDeathScreen || handoff != null
-        RequiemAudio.updateWarp(frame, between?.isTransition == true, inDecision)
+        RequiemAudio.updateWarp(frame, between?.isTransition == true, inDecision, limboConnection != null)
     }
 
     private fun advanceHandoff(minecraft: Minecraft) {

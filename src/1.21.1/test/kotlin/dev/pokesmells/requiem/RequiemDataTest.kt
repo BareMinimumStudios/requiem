@@ -17,6 +17,18 @@ class RequiemDataTest {
     private val registries = HolderLookup.Provider.create(Stream.empty())
 
     @Test
+    fun fallingAfterAHitKeepsBothTheMemoryAndTheCharge() {
+        val rules = MortalityRules(mode = MortalityMode.LIMITED, defaultLives = 4,
+            chargedCauses = setOf(DeathCause.PLAYER))
+        val record = rules.begin(player, "Alex", DeathCause.PLAYER, PlayerRecord(), echo = DeathEcho.FALL)
+        val restored = reload(record.decide(record.pending!!.id, Decision.DEFER))
+        val pending = assertNotNull(restored.pending)
+        assertEquals(3, restored.remainingLives)
+        assertEquals(DeathCause.PLAYER, pending.cause)
+        assertEquals(DeathEcho.FALL, pending.echo)
+    }
+
+    @Test
     fun restoredVisitRetainsThePairAndPreviousHistory() {
         val rules = MortalityRules(voluntaryFinalDeath = true, finalPolicy = FinalPolicy.LIMBO)
         val first = rules.begin(player, "Alex", DeathCause.MOB, PlayerRecord()).rememberDeath(5000, 2400, 72000)

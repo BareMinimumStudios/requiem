@@ -14,6 +14,7 @@ import kotlin.math.abs
 internal object RequiemAudio {
     private var lastHover = 0L
     private var warp: WarpPlayback? = null
+    private var ambience: WarpPlayback? = null
     private var warpTailTicks = 0
     private var playedBundledCue = false
     var worldGain = 1f
@@ -41,15 +42,36 @@ internal object RequiemAudio {
     fun play(sound: String, volume: Double = 0.25, pitch: Float = 1f) {
         val config = RequiemSettings.config
         if (config.muteCinematics || volume <= 0.0) return
+        // Older config files stored vanilla amethyst events at every scene boundary.
+        if (!config.vanillaChimes && (sound == "minecraft:block.amethyst_block.chime" ||
+                sound == "minecraft:block.amethyst_block.resonate")) return
         val manager = Minecraft.getInstance().soundManager
         val event = soundEvent(manager, sound) ?: return
         manager.play(SimpleSoundInstance.forUI(event, pitch, volume.coerceIn(0.0, 1.0).toFloat()))
     }
 
-    fun updateWarp(frame: WarpAudioFrame?, flightStarted: Boolean, inDecision: Boolean) {
+    private fun updateAmbience(manager: SoundManager, decision: Boolean, limbo: Boolean) {
+        val config = RequiemSettings.config
+        val gain = config.ambienceVolume.coerceIn(0.0, 1.0).toFloat()
+        val ticks = config.ambienceFadeTicks.coerceIn(6, 120)
+        if (ambience?.isStopped == true) ambience = null
+        if (config.muteCinematics || !config.playCinematics || gain == 0f || !decision && !limbo) {
+            ambience?.release(if (config.muteCinematics) 6 else ticks, shorten = config.muteCinematics)
+            return
+        }
+        if (ambience == null) {
+            val event = soundEvent(manager, config.betweenAmbience) ?: return
+            ambience = WarpPlayback(event, 1f, repeat = true, easing = 2.4f / ticks).also(manager::play)
+        }
+        ambience?.aim(if (limbo) gain * 0.7f else gain, if (limbo) 0.82f else 1f)
+    }
+
+    fun updateWarp(frame: WarpAudioFrame?, flightStarted: Boolean, inDecision: Boolean, limbo: Boolean) {
         val minecraft = Minecraft.getInstance()
         if (minecraft.connection == null) {
             warp?.let(minecraft.soundManager::stop)
+            ambience?.let(minecraft.soundManager::stop)
+            ambience = null
             warp = null
             warpTailTicks = 0
             playedBundledCue = false
@@ -57,6 +79,7 @@ internal object RequiemAudio {
             return
         }
         val config = RequiemSettings.config
+        updateAmbience(minecraft.soundManager, inDecision, limbo)
         val crossfade = config.crossfadeWorldAudio && !config.muteCinematics && config.playCinematics
         val worldTarget = when {
             !crossfade -> 1f
@@ -102,7 +125,7 @@ internal object RequiemAudio {
         return SoundEvent.createVariableRangeEvent(location)
     }
 
-    private class WarpPlayback(event: SoundEvent, initialPitch: Float, repeat: Boolean) :
+    private class WarpPlayback(event: SoundEvent, initialPitch: Float, repeat: Boolean, private val easing: Float = 0.58f) :
         AbstractTickableSoundInstance(event, SoundSource.MASTER, RandomSource.create()) {
         private var targetVolume = 0f
         private var targetPitch = initialPitch
@@ -122,6 +145,7 @@ internal object RequiemAudio {
         override fun canStartSilent() = true
 
         fun aim(volume: Float, pitch: Float) {
+            releaseTicks = 0
             targetVolume = volume
             targetPitch = pitch
         }
@@ -140,8 +164,8 @@ internal object RequiemAudio {
                 if (releaseTicks == 0) stop()
                 return
             }
-            volume += (targetVolume - volume) * 0.58f
-            pitch += (targetPitch - pitch) * 0.45f
+            volume += (targetVolume - volume) * easing
+            pitch += (targetPitch - pitch) * minOf(easing, 0.45f)
         }
     }
 }

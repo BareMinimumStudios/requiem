@@ -30,6 +30,7 @@ class RequiemConfig : Config(id("settings")) {
 
     @NonSync var betweenVoice = Voice.MIXED
     @NonSync var replyChance = 100
+    @NonSync var deathReflections = true
     @NonSync var betweenColor = 0xD6BDFF
     @NonSync var lifeHints = true
     @NonSync var skyQuality = SkyQuality.HIGH
@@ -37,6 +38,7 @@ class RequiemConfig : Config(id("settings")) {
     @NonSync var eyeConstellation = true
     @NonSync var eyeChance = 60
     @NonSync var eyeSize = 1.0
+    @NonSync var eyeBlink = true
     @NonSync var constellationFrequency = 1.0
     @NonSync var dustCount = 32
     @NonSync var auroraStrength = 0.65
@@ -49,11 +51,9 @@ class RequiemConfig : Config(id("settings")) {
     @NonSync var wakeColor = 0xFFD7AF
     @NonSync var voiceSound = "requiem_cinematics:voice"
     @NonSync var voiceVolume = 0.46
-    @NonSync var constellationSound = "requiem_cinematics:crystal"
-    @NonSync var constellationVolume = 0.22
-    @NonSync var windLeftSound = "requiem_cinematics:wind_left"
-    @NonSync var windRightSound = "requiem_cinematics:wind_right"
-    @NonSync var windVolume = 0.12
+    @NonSync var betweenAmbience = "requiem_cinematics:stillness"
+    @NonSync var ambienceVolume = 0.44
+    @NonSync var ambienceFadeTicks = 58
     @NonSync var droneSound = "requiem_cinematics:deep"
     @NonSync var droneVolume = 0.30
     @NonSync var wakeSound = "requiem_cinematics:wake"
@@ -98,6 +98,7 @@ class RequiemConfig : Config(id("settings")) {
     @NonSync var finalDeathThought = "The stars remain."
     @NonSync var limboText = "You are here, between breaths."
     @NonSync var limboWakeTicks = 54
+    @NonSync var vanillaChimes = false
     @NonSync var limboSound = "minecraft:block.amethyst_block.chime"
     @NonSync var finalDeathSound = "minecraft:block.amethyst_block.resonate"
     @NonSync var cameraSettle = true

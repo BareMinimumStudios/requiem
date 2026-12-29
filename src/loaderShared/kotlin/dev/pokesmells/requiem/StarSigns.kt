@@ -1,7 +1,5 @@
 package dev.pokesmells.requiem
 
-import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -9,49 +7,31 @@ import kotlin.math.sin
 /** Positions are in scaled GUI pixels, so a glint stays crisp on small windows. */
 internal class StarSigns(private val seed: Int) {
     private val config get() = RequiemSettings.config
-    private var lastChime = -1
     private var voiceAt = -1
+    private var phraseAt = -1
     private var fadeAt = -1
-    private var windAt = -50
-    private var lastX = 0.5f
-    private var lastY = 0.5f
-
     private val eyeEnabled = config.eyeConstellation &&
         Math.floorMod(seed, 100) < config.eyeChance.coerceIn(0, 100)
     private val effects get() = !config.plainInterface && !config.reducedMotion && !config.lowFlash &&
         config.playCinematics && config.starCount > 0
     private val period = (360 / config.constellationFrequency.coerceIn(0.2, 3.0)).toInt()
 
-    fun speak(age: Int) {
-        voiceAt = age
-        RequiemAudio.play(config.voiceSound, config.voiceVolume, 0.94f + (seed and 7) * 0.015f)
-    }
-
-    fun dismiss(age: Int) {
-        if (voiceAt >= 0) fadeAt = age
-    }
-
-    fun tick(age: Int, x: Float, y: Float) {
-        if (!effects) return
-        val drift = abs(x - lastX) + abs(y - lastY)
-        if (config.cursorStarDrift && age - windAt > 42 && drift > 0.014f) {
-            windAt = age
-            RequiemAudio.play(if (x < lastX) config.windLeftSound else config.windRightSound, config.windVolume)
-        }
-        lastX = x
-        lastY = y
-        val rising = eyeEnabled && age == voiceAt + 13 && voiceAt >= 0 && fadeAt < 0
-        val linking = config.constellationFrequency > 0 && age % period == 62
-        if ((rising || linking) && (lastChime < 0 || age - lastChime > 46)) {
-            lastChime = age
-            RequiemAudio.play(config.constellationSound, config.constellationVolume)
+    fun advance(age: Int, next: Line?) {
+        if (next == null) {
+            fadeAt = age
+        } else if (next.spoken) {
+            if (voiceAt < 0) voiceAt = age
+            if (phraseAt < 0 || age - phraseAt > 38) {
+                RequiemAudio.play(config.voiceSound, config.voiceVolume, if (phraseAt < 0) 0.97f else 0.87f)
+            }
+            phraseAt = age
         }
     }
 
     fun response(clock: Float): Float {
         if (voiceAt < 0 || !effects) return 0f
         val release = if (fadeAt < 0) 1f else 1f - smoothStep((clock - fadeAt) / 12f)
-        return smoothStep((clock - voiceAt) / 22f) * release
+        return smoothStep((clock - voiceAt) / 18f) * release
     }
 
     fun draw(
@@ -93,49 +73,13 @@ internal class StarSigns(private val seed: Int) {
         }
         val presence = response(clock)
         if (!eyeEnabled || presence <= 0f || captionY < 45) return
-        val radius = min(min(width * 0.18f, height * 0.146f) * config.eyeSize.coerceIn(0.4, 2.0).toFloat(),
-            (captionY - 14) * 0.46f)
-        val cx = width * 0.5f
-        val cy = captionY * 0.53f + sin(time * 0.028f) * 1.3f
-        val glow = opacity * presence
-        val tint = config.betweenColor
-        for (i in eye.indices) {
-            val (u, v) = eye[i]
-            val star = StarField.stars[800 + i]
-            val gather = smoothStep(presence * 1.35f - star.phase * 0.35f)
-            val px = (cx + radius * (u + star.x * (1f - gather))).roundToInt()
-            val py = (cy + radius * (v + star.y * (1f - gather))).roundToInt()
-            val ray = if (i % 12 == 0) 0.55f else 0f
-            val light = 0.58f + 0.28f * sin(time * 0.063f + i * 1.8f)
-            drawStar(px, py, 1, tint, glow * light, ray, fill = fill)
-        }
-        val dx = (cx + (x - 0.5f) * radius * 0.27f).roundToInt()
-        val dy = (cy + (y - 0.5f) * radius * 0.19f).roundToInt()
-        val r = (radius * 0.17f).roundToInt()
-        for (row in -r..r) {
-            val span = r - abs(row)
-            val alpha = if (span > r * 0.45f) 0.48f else 0.28f
-            fill(dx - span, dy + row, dx + span + 1, dy + row + 1, tinted(tint, glow * alpha))
-        }
-        drawStar(dx, dy, 1, 0xFFFFFF, glow, 0.92f, fill = fill)
+        val radius = min(min(width * 0.16f, height * 0.132f) * config.eyeSize.coerceIn(0.4, 2.0).toFloat(),
+            (captionY - 12) * 0.32f)
+        BetweenEye.draw(width * 0.5f, captionY * 0.51f, radius, x, y, time, clock - phraseAt,
+            presence, opacity, config.betweenColor, config.eyeBlink, fill)
     }
 
     companion object {
         private val cluster = listOf(-12 to 4, -7 to -3, -2 to 1, 5 to -7, 9 to -1, 6 to 4)
-        private val eye = buildList {
-            for (i in 0 until 96) {
-                val t = i / 48f
-                val u = if (i < 48) t * 2 - 1 else 3 - 2 * t
-                val v = 0.44f * sin(PI.toFloat() * t)
-                add(u to v)
-            }
-            for ((x, y) in listOf(0f to -0.79f, -0.75f to 0.58f, 0.75f to 0.58f)) {
-                add(x to y)
-                add(x to y - 0.09f)
-                add(x - 0.09f to y)
-                add(x to y + 0.09f)
-                add(x + 0.09f to y)
-            }
-        }
     }
 }

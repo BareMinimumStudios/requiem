@@ -27,7 +27,17 @@ internal fun RequiemConfig.conversation(view: DeathView): List<Line> {
     val question = if (disorientedText != "Where… am I?") Component.literal(disorientedText)
         else Component.translatable("$root.thought.${slot % 4}")
     val answer = Component.translatable("$root.reply.${tone * 4 + slot % 4}")
-    return listOf(Line(Component.literal("…")), Line(question), Line(answer, spoken = true))
+    return buildList {
+        add(Line(Component.literal("…")))
+        add(Line(question))
+        add(Line(answer, spoken = true))
+        if (deathReflections) {
+            val echo = "$MOD_ID.echo.${view.echo.name.lowercase()}"
+            val pair = slot % 4
+            add(Line(Component.translatable("$echo.thought.$pair")))
+            add(Line(Component.translatable("$echo.reply.$pair"), spoken = true))
+        }
+    }
 }
 
 internal fun RequiemConfig.decisionDialogue(transaction: UUID): List<Component> {

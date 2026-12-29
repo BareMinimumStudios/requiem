@@ -229,7 +229,6 @@ class BetweenScreen(
     override fun tick() {
         age++
         if (!isTransition && age > arrivalEnd && returnStarted == null && finalStarted == null) {
-            signs.tick(age, pointerX, pointerY)
             if (age == arrivalEnd + 1 && view.lives in 0..1 && config.lifeHints && config.playCinematics) {
                 RequiemAudio.play(config.droneSound, config.droneVolume, if (view.lives == 0) 0.84f else 1f)
             }
@@ -298,7 +297,7 @@ class BetweenScreen(
             }
             drawParticles(graphics, width, height, lastSkyClock, starlight, flightTicks, cursorStrength)
             if (!isTransition) {
-                val captionY = dialogueCaptions.lastOrNull()?.top ?: height / 2
+                val captionY = minOf(height / 2, dialogueCaptions.minOfOrNull { it.top } ?: height / 2)
                 signs.draw(width, height, clock, starlight * (1f - windup), pointerX, pointerY, captionY, graphics::fill)
             }
         }
@@ -353,10 +352,11 @@ class BetweenScreen(
         keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER || keyCode == InputConstants.KEY_SPACE
 
     private fun advanceDialogue() {
-        RequiemAudio.click()
         dialogueStep++
         dialogueChangedAt = age
-        if (dialogue.getOrNull(dialogueStep)?.spoken == true) signs.speak(age) else signs.dismiss(age)
+        val next = dialogue.getOrNull(dialogueStep)
+        if (next != null && !next.spoken) RequiemAudio.click()
+        signs.advance(age, next)
         if (!dialoguePending) RequiemAudio.play(config.decisionPromptSound, config.decisionPromptVolume)
     }
 

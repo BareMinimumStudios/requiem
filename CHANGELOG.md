@@ -6,6 +6,22 @@ All notable changes to Requiem are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
+### Added
+
+- A second exchange draws on the last moments of a life. There are 60 pairs of thoughts and replies for 15 situations, including falling, drowning, fire, combat and the void. Disable `deathReflections` for the shorter conversation.
+- The eye now has the icon’s stepped lids, diamond pupil and three floating shards. It follows your gaze, blinks and brightens as The Between answers.
+
+### Changed
+
+- A continuous stereo ambience fades across the choices, resurrection and Limbo. Softer controls, replies and waking sounds have longer reverb tails.
+- The server saves the last sensation separately from the cause used to count lives. Upgrade clients and server together for the new decision packet. Existing pending decisions fall back to their original cause.
+
+### Removed
+
+- Cursor wind and constellation pings. The previous amethyst cues are opt-in with `vanillaChimes`.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
@@ -103,7 +119,8 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4

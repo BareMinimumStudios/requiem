@@ -50,6 +50,7 @@ class RequiemData : SavedData() {
                 val death = CompoundTag()
                 death.store("id", UUIDUtil.CODEC, pending.id)
                 death.putString("cause", pending.cause.name)
+                death.putString("echo", pending.echo.name)
                 pending.lives?.let { death.putInt("lives", it) }
                 death.putBoolean("voluntary", pending.voluntaryFinalDeath)
                 death.putBoolean("defer", pending.deferredDecision)
@@ -98,12 +99,15 @@ class RequiemData : SavedData() {
                 val uuid = UUID.fromString(key)
                 val entry = players.getCompoundOrEmpty(key)
                 val pending = entry.getCompound("pending").orElse(null)?.let { death ->
+                    val cause = DeathCause.valueOf(death.getString("cause").orElseThrow())
+                    val echo = death.getStringOr("echo", "")
                     PendingDeath(
-                        death.read("id", UUIDUtil.CODEC).orElseThrow(), DeathCause.valueOf(death.getString("cause").orElseThrow()),
+                        death.read("id", UUIDUtil.CODEC).orElseThrow(), cause,
                         death.lives(), death.getBooleanOr("voluntary", false), death.getBooleanOr("defer", false),
                         FinalPolicy.valueOf(death.getString("policy").orElseThrow()), RespawnMode.valueOf(death.getString("respawn").orElseThrow()),
                         death.getIntOr("delay", 0),
                         death.getString("gameMode").orElse(null),
+                        DeathEcho.entries.find { it.name == echo } ?: DeathEcho.of("", cause),
                     )
                 }
                 result.records[uuid] = PlayerRecord(

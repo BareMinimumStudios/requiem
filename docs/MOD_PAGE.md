@@ -33,14 +33,14 @@ The last sound you hear is the forest. Then the trees fade, and a few stars come
 **“Yes. You left the door open.”**
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye forms above a lavender reply on the player’s second visit to The Between." width="736" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye and shards glow as The Between answers a memory of falling." width="736" style="width: min(100%, 736px);">
 </p>
 
 Your thoughts appear in white. Sometimes a lavender voice answers, and a few stars gather into an eye. Come back right away and it may tease you. Stay away for days and it might ask what you found. If you’ve woken from Limbo, it remembers that too.
 
-Choose a gentle, wry or mysterious voice, mix all three, or keep the sky silent. The conversation takes the same three clicks. You can turn it off entirely.
+Choose a gentle, wry or mysterious voice, mix all three, or keep the sky silent. The eye stays with you for a second exchange. Fall into deep water and you might find yourself asking whether it’s safe to breathe. Turn off `deathReflections` for the shorter conversation, or skip the dialogue entirely.
 
-The eye above is from 0.2.0. The animated previews and full walkthrough show the earlier 0.1.4 cinematics.
+The eye above is from 0.2.1. The animated previews and full walkthrough show the earlier 0.1.4 cinematics.
 
 ## Return to the world
 

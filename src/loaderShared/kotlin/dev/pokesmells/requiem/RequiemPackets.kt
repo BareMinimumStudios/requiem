@@ -16,6 +16,7 @@ data class DeathView(
     val presentation: DeathPresentation = DeathPresentation.DECISION,
     val encounter: Encounter = Encounter.FIRST,
     val variation: Int = 0,
+    val echo: DeathEcho = DeathEcho.of("", cause),
 ) : CustomPacketPayload {
     override fun type() = TYPE
 
@@ -31,11 +32,12 @@ data class DeathView(
                 buf.writeEnum(view.presentation)
                 buf.writeEnum(view.encounter)
                 buf.writeVarInt(view.variation)
+                buf.writeEnum(view.echo)
             },
             { buf ->
                 DeathView(buf.readUUID(), buf.readVarInt(), buf.readEnum(DeathCause::class.java),
                     buf.readBoolean(), buf.readBoolean(), buf.readEnum(DeathPresentation::class.java),
-                    buf.readEnum(Encounter::class.java), buf.readVarInt())
+                    buf.readEnum(Encounter::class.java), buf.readVarInt(), buf.readEnum(DeathEcho::class.java))
             },
         )
     }
