@@ -12,73 +12,76 @@
 
 <p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
-*Where… am I?*
+**Requiem** replaces Minecraft’s death screen with **The Between**.
 
-The last sound you hear is the forest. Then the trees fade, and a few stars come into focus. Move your mouse and they drift out of the way.
-
-**Requiem** replaces Minecraft’s death screen with **The Between**. Click through the dialogue at your own pace. You can come back now or leave the decision for later. The choice will be waiting when you reconnect, even after a server restart.
+You land two hits on the bridge. With half a heart left, you see the zombie raise its sword again.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/the-between.webp" decoding="async" alt="The stars drift around the cursor as a question gives way to the choices in The Between." width="736" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/the-between.webp" alt="A sword fight on a cherry-lined bridge fades into the stars of The Between." width="736" style="width: min(100%, 736px);">
 </p>
 
-**Lives are unlimited by default.** The example above also enables voluntary final death. You can keep the same cinematic with just the option to return.
+The bridge fades. A low hum lingers among the stars. Click through a short conversation, then decide whether to return. If you leave the choice for later, it’ll be waiting when you reconnect, even after a server restart.
 
-[Watch all three paths with in-game sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · 2 min 53 sec · MP4
+**Lives are unlimited by default.** You can return as often as you like.
+
+[Watch the three paths with in-game sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · Requiem 0.2.1 · Fabric 1.21.1 · 2 min 11 sec · MP4
 
 ## The Between remembers
 
-*I was just here.*
+*I can still hear it moving.*
 
-**“Yes. You left the door open.”**
+**“It’s an echo. Listen to how far away it sounds.”**
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye and shards glow as The Between answers a memory of falling." width="736" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye and shards appear as The Between answers the player, then fade into the choices." width="736" style="width: min(100%, 736px);">
 </p>
 
-Your thoughts appear in white. Sometimes a lavender voice answers, and a few stars gather into an eye. Come back right away and it may tease you. Stay away for days and it might ask what you found. If you’ve woken from Limbo, it remembers that too.
+Your thoughts appear in white. The Between answers in lavender. When the eye appears, it follows your cursor. Come back too soon and it might tease you. Live for days and it may ask what you found. It even remembers a stay in Limbo.
 
-Choose a gentle, wry or mysterious voice, mix all three, or keep the sky silent. The eye stays with you for a second exchange. Fall into deep water and you might find yourself asking whether it’s safe to breathe. Turn off `deathReflections` for the shorter conversation, or skip the dialogue entirely.
-
-The eye above is from 0.2.1. The animated previews and full walkthrough show the earlier 0.1.4 cinematics.
+A second exchange recalls how you died. An arrow might leave you flinching. After drowning, you might wonder whether it’s safe to breathe. There are **60 exchanges across 15 situations**. Pick a gentle, wry or mysterious tone, mix all three, or keep the sky silent.
 
 ## Return to the world
 
-Your last few moments play backwards. Each memory flickers a little faster and recedes until the stars stretch into light. You hear the world again just before you see it.
-
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/resurrection.webp" loading="lazy" decoding="async" alt="A memory of the forest shrinks into the starfield before the player returns to first person." width="736" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/resurrection.webp" loading="lazy" decoding="async" alt="Memories of the fight recede into streaks of starlight before the bridge comes back into view." width="736" style="width: min(100%, 736px);">
 </p>
 
-Memories are deliberately soft. Requiem keeps a small set of low-resolution frames in memory and never saves them to disk. You can turn them off or skip the journey home.
+Your memories of the fight play in reverse. Soft glimpses of your last moments flicker faster and shrink into the distance. The stars stretch into light. You hear the world again just before you see it.
+
+Requiem holds up to twelve small frames in memory. It never writes them to disk. Disable memories in settings, or press **Skip** during the flight.
 
 ## When a life ends
 
-If you run out of lives or choose to let go, Requiem asks you to confirm. The world’s rules decide what happens next.
+Requiem asks for confirmation when you run out of lives or choose to let go. The world’s rules decide what happens next. The last two fights show what happens with voluntary final death enabled.
 
-**Spectator** lets you stay and watch. Here, the stars give way to sunset over the forest.
-
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/spectator.webp" loading="lazy" decoding="async" alt="Final death is confirmed and the view rises above the treetops at sunset." width="736" style="width: min(100%, 736px);">
-</p>
-
-**Limbo** leaves you in a quieter sky. In a private world, choose **Wake up** to return without cheats. In vanilla Hardcore, the choice is **Spectate**. On a server, an operator can release you.
+### Limbo
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/limbo.webp" loading="lazy" decoding="async" alt="Limbo fades away as an operator releases the player beside a lake." width="736" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/limbo.webp" loading="lazy" decoding="async" alt="A blue-green sky dissolves back into the lanterns on the bridge as an operator releases the player from Limbo." width="736" style="width: min(100%, 736px);">
 </p>
 
-Dedicated servers can also choose a **ban**. The [guide to release commands](https://github.com/BareMinimumStudios/requiem/blob/main/README.md#leaving-limbo) explains how to bring someone back.
+In the second fight, a skeleton’s arrow sends you back to The Between. This time you choose to let go. The stars turn teal and drift more slowly. In a private single-player world, choose **Wake up** to return without cheats. Vanilla Hardcore offers **Spectate** instead. On a server, an operator can release you.
 
-## Set the rules
+### Spectator
 
-- **Lives** · Keep unlimited returns, set a life budget, make the first qualifying death final, or use vanilla respawning. Give individual players different rules by UUID or username.
-- **Deaths** · Choose whether PvP, mobs and the environment cost a life. A recent attacker can receive credit for a fatal fall.
-- **Presentation** · Change the words, sounds, colors and star density. Skip the arrival, the dialogue or both. Enable a first-join cinematic, show the life counter, reduce motion, mute cinematics or switch to standard buttons.
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/spectator.webp" loading="lazy" decoding="async" alt="After final death, the player rises above the bridge in Spectator mode." width="736" style="width: min(100%, 736px);">
+</p>
+
+In the last fight, a vindicator lands the final blow. The stars fade, and you rise above the cherry trees. You can still explore the world as a spectator.
+
+Dedicated servers can also choose a **ban**. The [release guide](https://github.com/BareMinimumStudios/requiem/blob/main/README.md#leaving-limbo) explains how to bring someone back.
+
+## Make it yours
+
+- **Lives** · Choose unlimited returns, limited lives, Hardcore or vanilla respawning. Set exceptions by UUID or username.
+- **Deaths** · Decide whether PvP, mobs and the environment cost a life. A recent attacker can still get credit for a fatal fall.
+- **Atmosphere** · Adjust the eye, stars, colors, sounds and fades. Keep the full conversation, shorten it or go straight to the choices.
+- **Accessibility** · Reduce motion and flashes, mute the cinematic or use standard buttons.
 
 ## Installation
 
-Install Requiem on each client and on the server for multiplayer. Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.3.
+Install matching versions on the client and server. Requiem 0.2.1 adds death-specific dialogue, so update both sides together. Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.3.
 
 - **Fabric** requires Fabric API, Fabric Language Kotlin and Fzzy Config.
 - **NeoForge** requires Kotlin for Forge and Fzzy Config.

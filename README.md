@@ -14,17 +14,15 @@
 
 # Requiem
 
-*Where… am I?*
-
-Requiem replaces Minecraft’s death screen with **The Between**. Stars drift around your cursor as you click through a short dialogue. Choose to return and your last moments play backwards, fading into the distance as you fall back into first person. Choose to decide later and the question waits for you across reconnects and server restarts.
+Requiem replaces Minecraft’s death screen with **The Between**. After the last hit, the world falls quiet. An eye forms among the stars. Click through a conversation that remembers how you died and how long you stayed away.
 
 <p align="center" style="text-align: center;">
-<img src="docs/assets/gameplay/the-between.webp" decoding="async" alt="The stars drift around the cursor as a question gives way to the choices in The Between." width="736" style="width: min(100%, 736px);">
+<img src="docs/assets/gameplay/the-between.webp" decoding="async" alt="A sword fight on a cherry-lined bridge fades into the stars of The Between." width="736" style="width: min(100%, 736px);">
 </p>
 
-By default, you can return as often as you like. The preview also shows the optional final death choice. Memories stay in RAM at low resolution for a soft, fleeting look. Requiem never writes them to disk.
+**Lives are unlimited by default.** Choose to return and your last moments flicker past in reverse as the stars stretch into light. Choose to decide later and your choice survives reconnects and server restarts. Memories stay in RAM at low resolution. Requiem never writes them to disk.
 
-[Watch all three paths with sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · [Mod page and previews](docs/MOD_PAGE.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Ko-fi](https://ko-fi.com/pokesmells)
+[Watch the 0.2.1 showcase with sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · [Mod page and previews](docs/MOD_PAGE.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Ko-fi](https://ko-fi.com/pokesmells)
 
 ## Decide what death costs
 
@@ -37,7 +35,7 @@ Servers can decide which PvP, mob, and environmental deaths count, credit a rece
 
 ## Make it fit your world
 
-Change the dialogue, colors, particle density, timing, and sounds. Enable a first-join cinematic, turn off memories, or choose reduced motion, standard buttons, or muted cinematics. The death scene leaves the death reason out.
+Change the dialogue, colors, particle density, timing, and sounds. Enable a first-join cinematic, turn off memories, or choose reduced motion, standard buttons, or muted cinematics. The dialogue can hint at your last moments without displaying a death message or naming your attacker.
 
 ## Installation
 
@@ -73,7 +71,7 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 ### The Between remembers
 
 <p align="center" style="text-align: center;">
-<img src="docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye and shards glow as The Between answers a memory of falling." width="736" style="width: min(100%, 736px);">
+<img src="docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye answers a memory of the fight, then fades as the choices appear." width="736" style="width: min(100%, 736px);">
 </p>
 
 Upgrade the server and clients together for 0.2.1. The server owns visit history. Each pending choice keeps a single context and variation. Reconnecting or choosing later does not reroll the line. The encounter can reflect a quick return, a long life, a new record, returning from Limbo or an earlier voluntary final death. The last life and final death take priority.
