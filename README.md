@@ -57,6 +57,15 @@ Incapacitated 2.0.1 is optional on Minecraft 1.21.1. Requiem waits for an actual
 | Kotlin runtime | Fabric Language Kotlin 1.13.7+kotlin.2.2.21 | Kotlin for Forge 5.11.0 |
 | Fabric API | 0.116.15 | — |
 
+### Minecraft 26.3 dependencies
+
+| Component | Fabric | NeoForge |
+| --- | --- | --- |
+| Loader | 0.19.5 | 26.3.0.115 |
+| Fzzy Config | 0.7.7+fix3+26.3 | 0.7.7+fix3+26.3+neoforge |
+| Kotlin runtime | Fabric Language Kotlin 1.14.2+kotlin.2.4.21 | Kotlin for Forge 6.5.0 |
+| Fabric API | 0.167.0+26.3 | — |
+
 ## Configuration
 
 Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with the game or server stopped. Server rules control lives and final outcomes, and players can adjust the presentation on their own clients.
@@ -110,7 +119,7 @@ To reverse a Requiem ban on a dedicated server, an admin must first run `/requie
 
 ## Build from source
 
-Run `gradlew.bat build` on Windows or `./gradlew build` with Java 21. Pass `-PminecraftTarget=26.3` with Java 25 for the newer target. The loader JARs are written to `build/libs`. See the [development and verification notes](DEVELOPMENT.md) for test coverage and Incapacitated test setup.
+Run `gradlew.bat build` on Windows or `sh gradlew build` with Java 21. Pass `-PminecraftTarget=26.3` with Java 25 for the newer target. The loader JARs are written to `build/libs`. See the [development and verification notes](DEVELOPMENT.md) for test coverage and Incapacitated test setup.
 
 Requiem uses the internal mod ID `requiem_cinematics`.
 

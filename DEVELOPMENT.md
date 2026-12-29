@@ -2,7 +2,7 @@
 
 Repository is the user-selected BareMinimumStudios/requiem checkout. Display name is Requiem. Internal mod and asset namespace is requiem_cinematics to avoid Ladysnake's existing requiem ID.
 
-1. Establish Cloche Kotlin targets from DifficultyEx conventions. Compile both loaders using Java 21 and the checked-in Gradle wrapper.
+1. Establish Cloche Kotlin targets from DifficultyEx conventions. Use the checked-in Gradle wrapper with Java 21 for 1.21.1 and Java 25 for 26.3.
 2. Implement shared mortality rules, UUID-over-name overrides, cause filters and transaction snapshots. Test all modes, cause filters, duplicate decisions and last-life behavior.
 3. Record true deaths in overworld SavedData. Build loader-native packets authenticated by the connection. Verify reconnect, server restart, stale and replayed decisions, vanilla respawn bypass, and failed delivery recovery.
 4. Apply spectator, limbo and ban on final confirmation. Test permissions, operator release, login enforcement, integrated server behavior and preservation of vanilla drops.
@@ -12,6 +12,17 @@ Repository is the user-selected BareMinimumStudios/requiem checkout. Display nam
 Build with `gradlew.bat build` using Java 21. The Cloche tasks
 `runFabric1211Client`, `runFabric1211Server`, `runNeoforge1211Client`, and
 `runNeoforge1211Server` each have their own directory under `build/run`. Use `-PminecraftTarget=26.3` with Java 25 and replace `1211` with `263` for the 26.3 tasks.
+
+## Staging a release
+
+Run these commands in PowerShell 7 with both JDKs available to Gradle.
+
+```powershell
+./scripts/build-release.ps1 -GameVersion 1.21.1
+./scripts/build-release.ps1 -GameVersion 26.3
+```
+
+The script reads `mod_version` from `gradle.properties` and the matching dated section in `CHANGELOG.md`. It builds and verifies both loaders, then writes the JARs, release notes and SHA-256 checksums to `build/release/<version>/<game>/`. The GitHub `publish` workflow defaults to `stage`. Select `all` only when ready to publish to Modrinth, CurseForge and GitHub.
 
 ### Windows client startup on Minecraft 26.3
 
@@ -51,7 +62,7 @@ occasional colored flares.
 
 The floating choices brighten on hover and mark keyboard focus at the sides.
 Final-death confirmation uses the same controls and starts with Go Back
-focused. Its fade into Spectator uses a short reflection and a low chime.
+focused. Its fade into Spectator uses a short reflection.
 Adjust these with `finalDeathThought` and `finalDeathSound`, and adjust the
 fade with `spectatorRevealTicks`. Limbo has a slow teal sky, softened world
 sounds, and a quiet arrival cue. Customize `limboText` and `limboSound`.
@@ -69,14 +80,15 @@ memory. The HUD is excluded.
 
 The decision dialogue waits for a click, Enter, or Space between each line.
 Customize the opening question with `disorientedText` and the choices with
-the existing text settings. `varyDecisionDialogue` enables a short alternate
-thought. With both `playDecisionArrival` and `playDecisionDialogue` enabled,
+the existing text settings. With `varyDecisionDialogue` enabled, `betweenVoice`
+and `replyChance` control replies. Turn off `deathReflections` to omit the
+second exchange. Disable variation for two pauses and the opening question. With both `playDecisionArrival` and `playDecisionDialogue` enabled,
 the world fades to black, pauses, and fades into The Between before the
 dialogue starts. Set `playDecisionArrival` to false to start with dialogue.
-Set `playDecisionDialogue` to false to go straight to the choices.
+Turn off both settings to go straight to the choices.
 The three opening durations are `decisionWorldFadeTicks`,
 `decisionArrivalPauseTicks`, and `decisionSkyFadeTicks`.
-Plain interface and reduced motion also go directly to the choices.
+Plain interface skips the intro. Reduced motion and low-flash mode still allow dialogue.
 
 ## Client audio
 
@@ -88,7 +100,8 @@ replacement sounds can loop and sweep from `warpStartPitch` toward
 `warpTailTicks` controls the trail after the reveal. It defaults to 28 ticks.
 Set it to 0 to end the warp with the reveal. `returnSound` is the short
 accent at the start of the reveal. Set `muteCinematics` to silence all
-Requiem cues.
+Requiem cues. The default amethyst sounds for death, return, Spectator and
+Limbo are silent unless `vanillaChimes` is enabled.
 
 With `crossfadeWorldAudio` enabled, world sounds and Minecraft music fade to
 silence while you decide in The Between. They gradually return as first
@@ -109,7 +122,7 @@ Published Requiem JARs require neither Incapacitated nor Cardinal Components.
 
 ## Verified locally
 
-- Built both JARs and ran the shared mortality tests with Java 21.
+- Built Fabric and NeoForge JARs and ran the test suite for Minecraft 1.21.1 and 26.3.
 - In integrated Minecraft 1.21.1 on Fabric and NeoForge with Incapacitated
   2.0.1, downed and revived a player without spending a life. The subsequent
   bleed-out spent one life from an allocation of three.

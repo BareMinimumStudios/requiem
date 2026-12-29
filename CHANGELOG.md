@@ -10,47 +10,28 @@ All notable changes to Requiem are documented here. This project follows
 
 ### Added
 
-- A second exchange draws on the last moments of a life. There are 60 pairs of thoughts and replies for 15 situations, including falling, drowning, fire, combat and the void. Disable `deathReflections` for the shorter conversation.
-- The eye now has the icon’s stepped lids, diamond pupil and three floating shards. It follows your gaze, blinks and brightens as The Between answers.
+- The Between remembers quick returns, long lives, personal records and visits to Limbo. Reconnecting keeps the same conversation for a pending decision.
+- Choose from 36 opening thoughts and 108 replies in three tones. Customize both text colors, replace lines through resource packs or keep the sky silent.
+- A second exchange recalls how you died, with 60 pairs of lines across 15 situations. Turn off `deathReflections` for a shorter conversation.
+- The pixel eye and three shards form among the stars. The eye follows your cursor, blinks and brightens when The Between answers.
+- Adjust auroras, parallax, constellations and stardust, or choose a lighter sky. Low-flash mode skips rapid memories and lightspeed. Reduced motion keeps click-through dialogue available.
 
 ### Changed
 
-- A continuous stereo ambience fades across the choices, resurrection and Limbo. Softer controls, replies and waking sounds have longer reverb tails.
-- The server saves the last sensation separately from the cause used to count lives. Upgrade clients and server together for the new decision packet. Existing pending decisions fall back to their original cause.
+- **Update the server and clients together.** The decision packet now includes visit context and the last sensation before death. Existing pending decisions use the original cause. Life deductions still follow the server’s attribution rules.
+- Stereo ambience flows through decisions, resurrection and Limbo. Softer button sounds, replies and the wake-up cue have longer reverb tails.
+- Spectator fades through warm light and Limbo shifts from blue-green to dawn. Bright stars have softer glints and the mod icon has an inset frame on both loaders.
+- Dialogue and Limbo captions wrap when the screen opens or resizes instead of every frame.
+
+### Fixed
+
+- Long captions leave room for the continue prompt and Limbo controls.
+- The Minecraft 26.3 nebula keeps drifting after ten minutes at the same rate as on 1.21.1.
+- Fabric 26.3 development launches load Fzzy Config’s nested libraries without loose JARs in the mods folder.
 
 ### Removed
 
-- Cursor wind and constellation pings. The previous amethyst cues are opt-in with `vanillaChimes`.
-
-## [0.2.0] - 2026-12-29
-
-### Added
-
-- The Between remembers previous visits, short returns, long lives, personal records and releases from Limbo. A pending decision keeps its dialogue across reconnects and world saves.
-- 36 player thoughts and 108 replies in three voices, with separate text colors, resource pack translations, an optional silent mode and configurable life hints.
-- The eye and shards form from stars as The Between answers. Adjustable auroras, parallax, glints, stardust, constellations and a lighter sky preset accompany the dialogue.
-- Stereo wind, crystalline chimes, a resonant reply, a low final-life sound and a wake-up cue. Spectator fades through warm light, while Limbo shifts from blue-green to dawn.
-- Low-flash mode skips the memory flicker and fast flight. Reduced motion still allows click-through dialogue.
-
-### Changed
-
-- Install 0.2.0 on the server and all clients together. The decision packet now includes the dialogue context and variation. Existing saves load without a history.
-
-### Fixed
-
-- Fabric 26.3 development launches load Fzzy Config’s nested libraries without requiring loose JARs in the mods folder.
-- The 26.3 nebula continues to drift after ten minutes. Its time scale now matches 1.21.1.
-
-## [0.1.5] - 2026-12-29
-
-### Changed
-
-- Bright stars have a softer cross-shaped glow and a smoother glint. The pixel eye now has an inset frame in both mod lists.
-- Dialogue and Limbo captions wrap when the screen opens or changes size, saving work on every frame.
-
-### Fixed
-
-- Long custom captions move up to leave room for the continue prompt and Limbo controls. Text that still exceeds the available space ends in an ellipsis.
+- Cursor wind and constellation pings. Enable `vanillaChimes` to hear the older amethyst cues.
 
 ## [0.1.4] - 2026-12-21
 
@@ -120,11 +101,9 @@ All notable changes to Requiem are documented here. This project follows
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
 [Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.1...HEAD
-[0.2.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.5...v0.2.0
-[0.1.5]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.1.5
+[0.2.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.2.1
 [0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/BareMinimumStudios/requiem/releases/tag/v0.1.0
+[0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/ac19880e64c75b82107fe8ada2d9945c69138d87...v0.1.3
+[0.1.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...ac19880e64c75b82107fe8ada2d9945c69138d87
+[0.1.1]: https://github.com/BareMinimumStudios/requiem/compare/f8c03af04ad6a4ed4300a8d7ebe262d57c6f824f...v0.1.1
+[0.1.0]: https://github.com/BareMinimumStudios/requiem/tree/f8c03af04ad6a4ed4300a8d7ebe262d57c6f824f
