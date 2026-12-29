@@ -11,6 +11,7 @@ internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.l
     private val particles = DreamParticles()
     private val config get() = RequiemSettings.config
     private val reducedMotion get() = config.reducedMotion || !config.playCinematics || config.plainInterface
+    private lateinit var caption: Caption
     private var age = 0
     private var wakeStart: Int? = null
     private val wakeTicks get() = if (reducedMotion) 12 else config.limboWakeTicks.coerceIn(12, 100)
@@ -34,16 +35,19 @@ internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.l
     override fun shouldCloseOnEsc() = true
 
     override fun init() {
-        if (wakeStart != null) return
         val client = Minecraft.getInstance()
         val server = client.singleplayerServer
         val playerId = client.player?.uuid
         val buttonWidth = minOf(112, width.coerceAtLeast(1))
         val x = (width - buttonWidth) / 2
         val y = (height - 34).coerceAtLeast(0)
-        if (server != null && playerId != null && server.allowsSoloWake()) {
+        val canWake = server != null && playerId != null && server.allowsSoloWake()
+        val firstButton = if (canWake) (y - 24).coerceAtLeast(0) else y
+        caption = Caption(font, Component.literal(config.limboText), (width - 24).coerceAtMost(270), height, firstButton)
+        if (wakeStart != null) return
+        if (canWake) {
             val key = if (server.isHardcore) "limbo_spectate" else "limbo_wake"
-            addRenderableWidget(dreamButton(x, (y - 24).coerceAtLeast(0), buttonWidth,
+            addRenderableWidget(dreamButton(x, firstButton, buttonWidth,
                 Component.translatable("requiem_cinematics.$key")) {
                 server.execute { server.leaveSoloLimbo(playerId) }
             })
@@ -86,11 +90,9 @@ internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.l
     }
 
     private fun renderCaption(graphics: GuiGraphicsExtractor, opacity: Float) {
-        graphics.centeredText(font, title, width / 2, height / 2 - 14, tinted(config.textColor, opacity))
-        val caption = Component.literal(config.limboText)
-        val lines = font.split(caption, (width - 24).coerceIn(1, 270))
-        lines.forEachIndexed { index, line ->
-            graphics.centeredText(font, line, width / 2, height / 2 + 4 + index * font.lineHeight,
+        graphics.centeredText(font, title, width / 2, caption.top - 18, tinted(config.textColor, opacity))
+        caption.lines.forEachIndexed { index, line ->
+            graphics.centeredText(font, line, width / 2, caption.top + index * font.lineHeight,
                 tinted(config.textColor, 0.73f * opacity))
         }
     }

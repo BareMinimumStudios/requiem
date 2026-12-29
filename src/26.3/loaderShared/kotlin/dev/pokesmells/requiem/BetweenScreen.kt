@@ -45,6 +45,7 @@ class BetweenScreen(
             config.decisionArrivalPauseTicks.coerceIn(0, 100), config.decisionSkyFadeTicks.coerceIn(1, 100))
     } else null
     private val arrivalEnd = arrival?.duration ?: 0
+    private var dialogueCaptions = emptyList<Caption>()
     private var dialogueStep = 0
     private var dialogueChangedAt = arrivalEnd
     private var dialogueKeyHeld = false
@@ -135,6 +136,7 @@ class BetweenScreen(
 
     override fun init() {
         actionButtons.clear()
+        dialogueCaptions = dialogue.map { Caption(font, it, width - 24, height) }
         if (finalStarted != null) return
         if (!isTransition && !soundPlayed && config.playCinematics) {
             soundPlayed = true
@@ -345,8 +347,9 @@ class BetweenScreen(
     private fun drawDialogue(graphics: GuiGraphicsExtractor, clock: Float) {
         val alpha = smoothStep((clock - dialogueChangedAt) / 7f)
         if (alpha < 0.025f) return
-        val lines = font.split(dialogue[dialogueStep], (width - 24).coerceAtLeast(1))
-        val top = (height - lines.size * font.lineHeight) / 2
+        val caption = dialogueCaptions[dialogueStep]
+        val lines = caption.lines
+        val top = caption.top
         lines.forEachIndexed { index, line ->
             graphics.centeredText(font, line, width / 2, top + index * font.lineHeight, tinted(config.textColor, alpha))
         }

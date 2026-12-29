@@ -6,6 +6,17 @@ All notable changes to Requiem are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-29
+
+### Changed
+
+- Bright stars have a softer cross-shaped glow and a smoother glint. The pixel eye now has an inset frame in both mod lists.
+- Dialogue and Limbo captions wrap when the screen opens or changes size, saving work on every frame.
+
+### Fixed
+
+- Long custom captions move up to leave room for the continue prompt and Limbo controls. Text that still exceeds the available space ends in an ellipsis.
+
 ## [0.1.4] - 2026-12-21
 
 ### Added
@@ -73,7 +84,8 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.1...v0.1.2

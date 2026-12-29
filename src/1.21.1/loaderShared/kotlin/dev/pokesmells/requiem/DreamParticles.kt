@@ -80,8 +80,8 @@ internal class DreamParticles {
             }
             if (anchored && stretch < 1f) {
                 val rays = if (index % 8 == 0 && !reducedMotion) smoothStep((flare - 0.38f) / 0.62f) else 0f
-                drawStar(graphics, headX.toInt(), headY.toInt(), layer.size, tint,
-                    brightness * (1f - stretch), rays)
+                drawStar(headX.toInt(), headY.toInt(), layer.size, tint,
+                    brightness * (1f - stretch), rays, graphics::fill)
             }
             if (stretch > 0f) {
                 val radius = hypot(x, y).coerceAtLeast(0.001f)
@@ -100,22 +100,6 @@ internal class DreamParticles {
         }
     }
 
-    private fun drawStar(
-        graphics: GuiGraphics, x: Int, y: Int, size: Int, tint: Int, opacity: Float, flare: Float,
-    ) {
-        if (size > 1 || flare > 0f) {
-            graphics.fill(x - 2, y - 2, x + size + 2, y + size + 2, tinted(tint, opacity * 0.15f))
-        }
-        if (flare > 0f) {
-            val reach = 2 + (flare * 4f).toInt()
-            val ray = tinted(tint, opacity * flare * 0.74f)
-            graphics.fill(x - reach, y, x + size + reach, y + 1, ray)
-            graphics.fill(x, y - reach, x + 1, y + size + reach, ray)
-        }
-        graphics.fill(x, y, x + size, y + size, tinted(tint, opacity))
-        if (flare > 0.4f) graphics.fill(x, y, x + 1, y + 1, tinted(0xF6F9FF, opacity * flare))
-    }
-
     private fun drawTrail(
         vertices: VertexConsumer, pose: Matrix4f, x: Float, y: Float, tailX: Float, tailY: Float,
         acrossX: Float, acrossY: Float, width: Float, tint: Int, opacity: Float,
@@ -130,8 +114,5 @@ internal class DreamParticles {
         vertices.addVertex(pose, tailX - edgeX * 0.14f, tailY - edgeY * 0.14f, 0f).setColor(tip)
     }
 }
-
-internal fun tinted(rgb: Int, opacity: Float): Int =
-    ((opacity.coerceIn(0f, 1f) * 255f).toInt() shl 24) or (rgb and 0xffffff)
 
 private const val TAU = 6.2831855f
