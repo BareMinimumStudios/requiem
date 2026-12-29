@@ -1,28 +1,30 @@
-<div align="center">
+<p align="center" style="text-align: center;">
+<img src="docs/assets/requiem-banner.png" alt="Requiem — A second chance among the stars" width="100%">
+</p>
 
-<img src="docs/assets/requiem-banner.png" alt="Requiem pixel lettering beside a faceted eye and three shards over in-game lightspeed trails" width="100%">
-
-**Minecraft 1.21.1 and 26.3 · Fabric + NeoForge**
-
-[License](LICENSE) · [Mod page](docs/MOD_PAGE.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Community](https://discord.gg/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells)
-
+<div align="center" style="display: block; width: 100%; text-align: center;">
+<a style="display: inline-block; float: none;" href="https://modrinth.com/mod/requiem-cinematics"><img src="docs/branding/modrinth.png" width="126" height="30" alt="Modrinth"></a>
+<a style="display: inline-block; float: none;" href="https://www.curseforge.com/minecraft/mc-mods/requiem-cinematics"><img src="docs/branding/curseforge.png" width="145" height="30" alt="CurseForge"></a>
+<a style="display: inline-block; float: none;" href="#configuration"><img src="docs/branding/guide.png" width="97" height="30" alt="Guide"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/requiem"><img src="docs/branding/source.png" width="108" height="30" alt="Source"></a>
+<a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="docs/branding/community.png" width="144" height="30" alt="Community"></a>
 </div>
+
+<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
 # Requiem
 
-## The Between
+*Where… am I?*
 
-A few stars come into focus. A question appears. *Where… am I?*
+Requiem replaces Minecraft’s death screen with **The Between**. Stars drift around your cursor as you click through a short dialogue. Choose to return and your last moments play backwards, fading into the distance as you fall back into first person. Choose to decide later and the question waits for you across reconnects and server restarts.
 
-Requiem replaces the usual death screen with a quiet space called The Between. By default, the world fades to black, pauses, and gives way to a starfield. Click through a short dialogue, then choose whether to return to the world or decide later. When you return, faint glimpses of your last moments play newest first and recede as the stars stretch into lightspeed. The camera settles into first person as the soundtrack gives way to the sounds around you.
-
-The glimpses come from your own play session. They’re low-resolution on purpose, held in memory, and never written to disk by Requiem.
-
-<p align="center">
-<img src="docs/assets/gameplay/the-between.webp" width="736" alt="The forest fades into The Between, where stars drift around the player’s choices.">
+<p align="center" style="text-align: center;">
+<img src="docs/assets/gameplay/the-between.webp" decoding="async" alt="The stars drift around the cursor as a question gives way to the choices in The Between." width="736" style="width: min(100%, 736px);">
 </p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4">Full walkthrough with sound · 2 min 53 sec</a> · <a href="docs/MOD_PAGE.md#when-a-life-ends">Spectator and Limbo previews</a></p>
+By default, you can return as often as you like. The preview also shows the optional final death choice. Memories stay in RAM at low resolution for a soft, fleeting look. Requiem never writes them to disk.
+
+[Watch all three paths with sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · [Mod page and previews](docs/MOD_PAGE.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Ko-fi](https://ko-fi.com/pokesmells)
 
 ## Decide what death costs
 
