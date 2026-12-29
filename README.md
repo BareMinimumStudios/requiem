@@ -17,12 +17,12 @@
 Requiem replaces Minecraft’s death screen with **The Between**. After the last hit, the world falls quiet. An eye forms among the stars. Click through a conversation that remembers how you died and how long you stayed away.
 
 <p align="center" style="text-align: center;">
-<img src="docs/assets/gameplay/the-between.webp" decoding="async" alt="A sword fight on a cherry-lined bridge fades into the stars of The Between." width="736" style="width: min(100%, 736px);">
+<img src="docs/assets/gameplay/the-between.webp" decoding="async" alt="The player dodges a zombie and swings twice on a cherry-lined bridge before the world fades into stars." width="736" style="width: min(100%, 736px);">
 </p>
 
 **Lives are unlimited by default.** Choose to return and your last moments flicker past in reverse as the stars stretch into light. Choose to decide later and your choice survives reconnects and server restarts. Memories stay in RAM at low resolution. Requiem never writes them to disk.
 
-[Watch the 0.2.1 showcase with sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · [Mod page and previews](docs/MOD_PAGE.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Ko-fi](https://ko-fi.com/pokesmells)
+[Watch all three fights with game audio (0.2.1, 40 FPS)](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · [Mod page and previews](docs/MOD_PAGE.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/BareMinimumStudios/requiem/issues) · [Ko-fi](https://ko-fi.com/pokesmells)
 
 ## Decide what death costs
 

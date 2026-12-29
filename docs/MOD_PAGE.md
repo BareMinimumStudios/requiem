@@ -17,20 +17,20 @@
 You land two hits on the bridge. With half a heart left, you see the zombie raise its sword again.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/the-between.webp" alt="A sword fight on a cherry-lined bridge fades into the stars of The Between." width="736" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/the-between.webp" alt="The player dodges a zombie and swings twice on a cherry-lined bridge before the world fades into stars." width="736" style="width: min(100%, 736px);">
 </p>
 
 The bridge fades. A low hum lingers among the stars. Click through a short conversation, then decide whether to return. If you leave the choice for later, it’ll be waiting when you reconnect, even after a server restart.
 
 **Lives are unlimited by default.** You can return as often as you like.
 
-[Watch the three paths with in-game sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · Requiem 0.2.1 · Fabric 1.21.1 · 2 min 11 sec · MP4
+[Watch the three paths with in-game sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · Requiem 0.2.1 · Fabric 1.21.1 · 2 min 19 sec · 40 FPS · MP4
 
 ## The Between remembers
 
-*I can still hear it moving.*
+*I should have turned around sooner.*
 
-**“It’s an echo. Listen to how far away it sounds.”**
+**“You saw what you could in the time you had.”**
 
 <p align="center" style="text-align: center;">
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye and shards appear as The Between answers the player, then fade into the choices." width="736" style="width: min(100%, 736px);">
@@ -43,7 +43,7 @@ A second exchange recalls how you died. An arrow might leave you flinching. Afte
 ## Return to the world
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/resurrection.webp" loading="lazy" decoding="async" alt="Memories of the fight recede into streaks of starlight before the bridge comes back into view." width="736" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/resurrection.webp" loading="lazy" decoding="async" alt="Starlight streaks past as the bridge comes back into view and the player steps forward." width="736" style="width: min(100%, 736px);">
 </p>
 
 Your memories of the fight play in reverse. Soft glimpses of your last moments flicker faster and shrink into the distance. The stars stretch into light. You hear the world again just before you see it.
@@ -60,7 +60,7 @@ Requiem asks for confirmation when you run out of lives or choose to let go. The
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/limbo.webp" loading="lazy" decoding="async" alt="A blue-green sky dissolves back into the lanterns on the bridge as an operator releases the player from Limbo." width="736" style="width: min(100%, 736px);">
 </p>
 
-In the second fight, a skeleton’s arrow sends you back to The Between. This time you choose to let go. The stars turn teal and drift more slowly. In a private single-player world, choose **Wake up** to return without cheats. Vanilla Hardcore offers **Spectate** instead. On a server, an operator can release you.
+You trade shots with a skeleton, draw your sword and rush in. One last arrow sends you back to The Between. This time you choose to let go. The stars turn teal and drift more slowly. In a private single-player world, choose **Wake up** to return without cheats. Vanilla Hardcore offers **Spectate** instead. On a server, an operator can release you.
 
 ### Spectator
 
