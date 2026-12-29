@@ -34,11 +34,11 @@ class BetweenScreen(
     private var subtitleLines = emptyList<FormattedCharSequence>()
     private var livesY = 0
     private var livesLabel: Component? = null
-    private val reducedMotion = !config.playCinematics || config.reducedMotion || config.plainInterface
+    private val reducedMotion = !config.playCinematics || config.reducedMotion || config.lowFlash || config.plainInterface
     private val timing = CinematicTiming.forSettings(reducedMotion, config.warpTicks, config.revealTicks)
-    private val showIntro = !isTransition && !reducedMotion
+    private val showIntro = !isTransition && config.playCinematics && !config.plainInterface
     private val dialogue = if (showIntro && config.playDecisionDialogue) {
-        config.decisionDialogue(view.transaction)
+        config.conversation(view)
     } else emptyList()
     private val arrival = if (showIntro && config.playDecisionArrival) {
         DecisionArrival(config.decisionWorldFadeTicks.coerceIn(0, 100),
@@ -46,6 +46,7 @@ class BetweenScreen(
     } else null
     private val arrivalEnd = arrival?.duration ?: 0
     private var dialogueCaptions = emptyList<Caption>()
+    private val signs = StarSigns(view.transaction.hashCode())
     private var dialogueStep = 0
     private var dialogueChangedAt = arrivalEnd
     private var dialogueKeyHeld = false
@@ -108,13 +109,15 @@ class BetweenScreen(
         renderStarField(graphics, lastSkyClock)
     }
 
-    internal fun renderStarField(graphics: GuiGraphicsExtractor, clock: Float, reveal: Float = 0f) {
+    internal fun renderStarField(graphics: GuiGraphicsExtractor, clock: Float, reveal: Float = 0f, warmth: Float = 0f) {
         val width = graphics.guiWidth()
         val height = graphics.guiHeight()
         val opacity = 1f - reveal
-        graphics.fillGradient(0, 0, width, height, tinted(0x070814, opacity), tinted(config.skyColor, opacity))
+        graphics.fillGradient(0, 0, width, height, tinted(0x070814, opacity),
+            tinted(mixRgb(config.skyColor, config.finalColor, warmth * 0.16f), opacity))
         if (!config.plainInterface) {
-            if (config.etherealSky) EtherealSky.render(graphics, if (reducedMotion) 0f else clock, opacity, config.accentColor, pointerX, pointerY)
+            if (config.etherealSky) EtherealSky.render(graphics, if (reducedMotion) 0f else clock,
+                opacity, mixRgb(config.accentColor, config.finalColor, warmth), pointerX, pointerY)
             drawParticles(graphics, width, height, clock, 1f - smoothStep(reveal), null, if (config.cursorStarDrift && !reducedMotion) 1f else 0f)
         }
     }
@@ -136,7 +139,7 @@ class BetweenScreen(
 
     override fun init() {
         actionButtons.clear()
-        dialogueCaptions = dialogue.map { Caption(font, it, width - 24, height) }
+        dialogueCaptions = dialogue.map { Caption(font, it.text, width - 24, height) }
         if (finalStarted != null) return
         if (!isTransition && !soundPlayed && config.playCinematics) {
             soundPlayed = true
@@ -225,6 +228,12 @@ class BetweenScreen(
 
     override fun tick() {
         age++
+        if (!isTransition && age > arrivalEnd && returnStarted == null && finalStarted == null) {
+            signs.tick(age, pointerX, pointerY)
+            if (age == arrivalEnd + 1 && view.lives in 0..1 && config.lifeHints && config.playCinematics) {
+                RequiemAudio.play(config.droneSound, config.droneVolume, if (view.lives == 0) 0.84f else 1f)
+            }
+        }
         if (age == arrivalEnd && dialogue.isEmpty()) {
             RequiemAudio.play(config.decisionPromptSound, config.decisionPromptVolume)
         }
@@ -270,6 +279,7 @@ class BetweenScreen(
             else -> smoothStep((clock - dialogueChangedAt - 4f) / 12f) * (1f - windup)
         }
 
+        val response = signs.response(clock) * config.skyResponse.coerceIn(0.0, 1.0).toFloat()
         val skyTop = when {
             !isTransition -> 0x070814
             inheritedSky -> mixRgb(0x070814, 0x03040c, flightStart)
@@ -278,14 +288,19 @@ class BetweenScreen(
         if (arrival != null && clock < arrivalEnd) {
             graphics.fill(0, 0, width, height, tinted(0, arrival.blackout(clock)))
         }
-        graphics.fillGradient(0, 0, width, height, tinted(skyTop, darkness), tinted(config.skyColor, darkness))
+        graphics.fillGradient(0, 0, width, height, tinted(skyTop, darkness),
+            tinted(mixRgb(config.skyColor, config.betweenColor, response * 0.085f), darkness))
         if (!config.plainInterface) {
             val starlight = if (isTransition) 1f - smoothStep((reveal - 0.16f) / 0.84f) else darkness
             if (config.etherealSky) {
                 EtherealSky.render(graphics, if (reducedMotion) 0f else lastSkyClock,
-                    darkness, config.accentColor, pointerX, pointerY)
+                    darkness, mixRgb(config.accentColor, config.betweenColor, response), pointerX, pointerY)
             }
             drawParticles(graphics, width, height, lastSkyClock, starlight, flightTicks, cursorStrength)
+            if (!isTransition) {
+                val captionY = dialogueCaptions.lastOrNull()?.top ?: height / 2
+                signs.draw(width, height, clock, starlight * (1f - windup), pointerX, pointerY, captionY, graphics::fill)
+            }
         }
         actionButtons.forEach {
             it.visible = controls > 0.05f
@@ -341,6 +356,7 @@ class BetweenScreen(
         RequiemAudio.click()
         dialogueStep++
         dialogueChangedAt = age
+        if (dialogue.getOrNull(dialogueStep)?.spoken == true) signs.speak(age) else signs.dismiss(age)
         if (!dialoguePending) RequiemAudio.play(config.decisionPromptSound, config.decisionPromptVolume)
     }
 
@@ -348,10 +364,11 @@ class BetweenScreen(
         val alpha = smoothStep((clock - dialogueChangedAt) / 7f)
         if (alpha < 0.025f) return
         val caption = dialogueCaptions[dialogueStep]
+        val dialogueColor = if (dialogue[dialogueStep].spoken) config.betweenColor else config.textColor
         val lines = caption.lines
         val top = caption.top
         lines.forEachIndexed { index, line ->
-            graphics.centeredText(font, line, width / 2, top + index * font.lineHeight, tinted(config.textColor, alpha))
+            graphics.centeredText(font, line, width / 2, top + index * font.lineHeight, tinted(dialogueColor, alpha))
         }
         graphics.centeredText(font, label("dialogue_continue"), width / 2,
             (top + lines.size * font.lineHeight + 12).coerceAtMost((height - font.lineHeight).coerceAtLeast(0)),

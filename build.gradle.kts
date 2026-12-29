@@ -21,6 +21,7 @@ val fabricApi = if (modern) "0.167.0+26.3" else "${libs.versions.fabric.api.get(
 val fabricKotlin = if (modern) "1.14.2+kotlin.2.4.21" else libs.versions.fabric.language.kotlin.get()
 val neoforgeLoader = if (modern) "26.3.0.115" else libs.versions.neoforge.loader.get()
 val neoforgeKotlin = if (modern) "6.5.0" else libs.versions.neoforge.language.kotlin.get()
+val fzzyFabricArtifact = "maven.modrinth:fzzy-config:YkOumqzV"
 val fzzyFabric = if (modern) "0.7.7+fix3+26.3" else libs.versions.fzzy.fabric.get()
 val fzzyNeoforge = if (modern) "0.7.7+fix3+26.3+neoforge" else libs.versions.fzzy.neoforge.get()
 val testIncapacitated = providers.gradleProperty("testIncapacitated").isPresent
@@ -75,7 +76,7 @@ cloche {
         dependencies {
             fabricApi(fabricApi.substringBefore('+'))
             modImplementation("net.fabricmc:fabric-language-kotlin:$fabricKotlin")
-            if (modern) modImplementation("maven.modrinth:fzzy-config:YkOumqzV")
+            if (modern) modImplementation(fzzyFabricArtifact)
             else modImplementation(libs.fzzy.config.fabric)
             if (testIncapacitated) {
                 modImplementation(libs.incapacitated.fabric)
@@ -170,6 +171,26 @@ if (modern) {
         compilerOptions.freeCompilerArgs.add(layout.buildDirectory.dir("classes/kotlin/neoforge$targetSuffix").map {
             "-Xfriend-paths=${it.asFile.absolutePath}"
         })
+    }
+}
+
+// Fabric's development loader does not expand the nested libraries in the Modrinth artifact.
+if (modern) {
+    val fzzy = configurations.detachedConfiguration(dependencies.create(fzzyFabricArtifact))
+    val nested = tasks.register<Sync>("extractFzzyFabricLibraries") {
+        from(provider { zipTree(fzzy.singleFile) }) {
+            include("META-INF/jars/*.jar")
+            eachFile { path = name }
+            includeEmptyDirs = false
+        }
+        into(layout.buildDirectory.dir("fzzy-fabric-libraries"))
+    }
+    tasks.withType<JavaExec>().matching { it.name.startsWith("runFabric263") }.configureEach {
+        dependsOn(nested)
+        doFirst {
+            val jars = nested.get().destinationDir.listFiles().orEmpty().filter { it.extension == "jar" }
+            systemProperty("fabric.addMods", jars.joinToString(File.pathSeparator) { it.absolutePath })
+        }
     }
 }
 

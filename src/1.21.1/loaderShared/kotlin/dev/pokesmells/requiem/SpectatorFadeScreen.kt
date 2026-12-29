@@ -16,7 +16,7 @@ internal class SpectatorFadeScreen(
     override fun isPauseScreen() = false
 
     override fun tick() {
-        if (age == 0) RequiemAudio.play(config.finalDeathSound, 0.22, 0.72f)
+        if (age == 0) RequiemAudio.play(config.finalDeathSound, config.finalDeathVolume, 0.72f)
         age++
         if (age > holdTicks + fadeTicks || minecraft?.player?.isSpectator != true) onClose()
     }
@@ -28,7 +28,7 @@ internal class SpectatorFadeScreen(
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val partial = minecraft?.timer?.getGameTimeDeltaPartialTick(false) ?: partialTick
         val clock = (age - 1).coerceAtLeast(0) + partial.coerceIn(0f, 1f)
-        between.renderStarField(graphics, startClock + clock * 0.72f, reveal(clock))
+        between.renderStarField(graphics, startClock + clock * 0.72f, reveal(clock), smoothStep(clock / 20f))
         if (holdTicks > 0 && config.finalDeathThought.isNotBlank()) {
             val alpha = smoothStep(clock / 7f) * (1f - smoothStep((clock - holdTicks) / 16f))
             if (alpha > 0.03f) {

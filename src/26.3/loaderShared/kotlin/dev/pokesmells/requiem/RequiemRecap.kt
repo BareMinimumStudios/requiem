@@ -45,7 +45,7 @@ internal object RequiemRecap {
     private var returning = false
 
     private fun enabled(): Boolean = RequiemSettings.config.let {
-        it.showLastMoments && it.playCinematics && !it.reducedMotion && !it.plainInterface
+        it.showLastMoments && it.playCinematics && !it.reducedMotion && !it.lowFlash && !it.plainInterface
     }
 
     fun tick(client: Minecraft) {

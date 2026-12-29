@@ -66,9 +66,33 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 - Set `mortality` and `defaultLives` for the server default. Changing the starting allocation preserves existing life records.
 - In `playerOverrides`, use a UUID or case-insensitive username with a value such as `LIMITED:3`, `HARDCORE`, `UNLIMITED`, or `DISABLED`. UUIDs take priority.
 - Set `playDecisionArrival` and `playDecisionDialogue` independently to control the arrival fade and dialogue before the choices. Adjust `decisionWorldFadeTicks`, `decisionArrivalPauseTicks`, and `decisionSkyFadeTicks` to tune the arrival.
-- Set `disorientedText` for the opening question. With `varyDecisionDialogue` enabled, Requiem follows it with one of the questions below. Leave an override blank to use your language pack. Turn variation off for two pauses followed by the opening question.
+- The Between can answer a randomized thought in a second color. Set `betweenVoice = "SILENT"` for the original inner monologue. Turn off `varyDecisionDialogue` for two pauses and the opening question.
 - Use `showLivesRemaining` to display the balance, `showLastMoments` to control memories, and `firstJoinCinematic` to enable the arrival sequence.
 - Use `/requiem release <online player> <lives>` to release a player from Limbo and set their limited-mode allocation. On an integrated server, the ban policy falls back to Spectator.
+
+### The Between remembers
+
+<p align="center" style="text-align: center;">
+<img src="docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye forms above a lavender reply on the player’s second visit to The Between." width="736" style="width: min(100%, 736px);">
+</p>
+
+Upgrade the server and clients together for 0.2.0. The server owns visit history. Each pending choice keeps a single context and variation. Reconnecting or choosing later does not reroll the line. The encounter can reflect a quick return, a long life, a new record, returning from Limbo or an earlier voluntary final death. The last life and final death take priority.
+
+| Setting | What it does |
+| --- | --- |
+| `rememberVisits` | Server setting. Defaults to true. Turning it off clears a player’s history on their next qualifying death. |
+| `quickReturnSeconds`, `longLifeDays` | By default, under 120 seconds counts as a quick return. Three Minecraft days of survival counts as a long absence. Uses the vanilla time-since-death statistic. |
+| `betweenVoice`, `replyChance` | Choose `MIXED`, `GENTLE`, `WRY`, `MYSTERIOUS` or `SILENT`. Chance is a percentage, default 100. |
+| `textColor`, `betweenColor`, `lifeHints` | Set the two speaker colors. Disable hints to avoid last-life warnings. The numeric counter is separate. |
+| `skyQuality` | `HIGH` adds a second cloud layer. `STANDARD` simplifies it. `LIGHT` uses the gradient and particles without the nebula shader. |
+| `eyeConstellation`, `eyeChance`, `eyeSize` | Enable the eye, choose a percentage of replies (default 60), and scale it from 0.4 to 2. |
+| `auroraStrength`, `skyResponse`, `bloomStrength` | Control the ribbons, the lavender response and the pixel glow. Zero disables each effect. |
+| `skyDrift`, `dustCount`, `cursorGravity`, `constellationFrequency` | Tune the movement, particle density, cursor pull and passing constellations. |
+| `finalColor`, `limboColor`, `wakeColor` | Choose colors for Spectator, Limbo and waking up. |
+| `lowFlash`, `reducedMotion`, `plainInterface` | Reduce animation and disable fast recall, or use a simple screen. |
+| Sound settings | Set `voiceVolume`, `windVolume`, `constellationVolume`, `droneVolume`, `limboVolume`, `finalDeathVolume` and `wakeVolume` between 0 and 1. Sound IDs use the corresponding `Sound` suffix, with `windLeftSound` and `windRightSound` for stereo wind. |
+
+Resource packs can replace [the dialogue](src/main/resources/assets/requiem_cinematics/lang/en_us.json) at `assets/requiem_cinematics/lang/en_us.json`. Each context has four paired thoughts and twelve responses. For example, `requiem_cinematics.dialogue.soon.thought.1` pairs with `soon.reply.1`, `soon.reply.5` and `soon.reply.9` under the same prefix, for gentle, wry and mysterious replies respectively. Keep the number paired when translating. A custom `disorientedText` replaces the randomized opening. The original silent monologue uses the settings below.
 
 | Dialogue setting | Default question |
 | --- | --- |

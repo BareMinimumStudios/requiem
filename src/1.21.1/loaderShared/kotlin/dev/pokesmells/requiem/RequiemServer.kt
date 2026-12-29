@@ -22,7 +22,7 @@ object RequiemServer {
     private val limboJoins = mutableSetOf<UUID>()
     lateinit var send: (ServerPlayer, DeathView) -> Unit
 
-    fun onDeath(player: ServerPlayer, source: DamageSource) {
+    fun onDeath(player: ServerPlayer, source: DamageSource, lifetime: Int) {
         val server = player.server
         val data = RequiemData.get(server)
         val config = RequiemSettings.config
@@ -38,7 +38,11 @@ object RequiemServer {
             previousGameMode = player.gameMode.gameModeForPlayer.name.lowercase(Locale.ROOT),
         )
         if (updated == current) return
-        data.update(player.uuid, updated)
+        val remembered = if (config.rememberVisits) {
+            updated.rememberDeath(lifetime, config.quickReturnSeconds.coerceIn(0, 86400) * 20,
+                config.longLifeDays.coerceIn(1, 3650) * 24000)
+        } else updated.copy(memory = VisitMemory())
+        data.update(player.uuid, remembered)
         server.overworld().dataStorage.save()
     }
 
@@ -102,7 +106,9 @@ object RequiemServer {
                 RespawnMode.MANUAL -> -1
             }
             deliveries[player.uuid] = Delivery(pending.id, if (delay >= 0 && pending.canReturn) time + delay else -1)
-            send(player, DeathView(pending.id, pending.lives ?: -1, pending.cause, pending.canFinalize, pending.deferredDecision))
+            send(player, DeathView(pending.id, pending.lives ?: -1, pending.cause, pending.canFinalize, pending.deferredDecision,
+                encounter = record.memory.encounter, variation = if (record.memory.visits == 0)
+                    Math.floorMod(pending.id.hashCode(), 12) else record.memory.variation))
             return
         }
         if (delivery.due >= 0 && time >= delivery.due) decide(player, DeathChoice(pending.id, Decision.RETURN))
@@ -193,7 +199,7 @@ object RequiemServer {
                         val player = EntityArgument.getPlayer(context, "player")
                         val data = RequiemData.get(player.server)
                         val record = data.record(player.uuid)
-                        data.update(player.uuid, PlayerRecord(IntegerArgumentType.getInteger(context, "lives"), introSeen = true))
+                        data.update(player.uuid, record.release(IntegerArgumentType.getInteger(context, "lives")))
                         finishRelease(player, record, false)
                         1
                     }))))

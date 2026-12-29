@@ -94,7 +94,7 @@ object RequiemClient {
         val config = RequiemSettings.config
         if (next.payload.presentation == DeathPresentation.LIMBO) {
             if (limboConnection !== next.connection && config.playCinematics) {
-                RequiemAudio.play(config.limboSound, 0.18, 0.62f)
+                RequiemAudio.play(config.limboSound, config.limboVolume, 0.62f)
             }
             limboConnection = next.connection
             minecraft.setScreen(LimboScreen())

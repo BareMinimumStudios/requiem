@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component
 internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.limbo")) {
     private val particles = DreamParticles()
     private val config get() = RequiemSettings.config
-    private val reducedMotion get() = config.reducedMotion || !config.playCinematics || config.plainInterface
+    private val reducedMotion get() = config.reducedMotion || config.lowFlash || !config.playCinematics || config.plainInterface
     private lateinit var caption: Caption
     private var age = 0
     private var wakeStart: Int? = null
@@ -19,6 +19,7 @@ internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.l
     internal fun beginWake() {
         if (wakeStart != null) return
         wakeStart = age
+        RequiemAudio.play(config.wakeSound, config.wakeVolume)
         children().filterIsInstance<Button>().forEach {
             it.visible = false
             it.active = false
@@ -75,13 +76,14 @@ internal class LimboScreen : Screen(Component.translatable("requiem_cinematics.l
         val lead = if (reducedMotion) 0 else 7
         val reveal = waking?.let { smoothStep((it - lead) / (wakeTicks - lead)) } ?: 0f
         val mist = 1f - reveal
+        val hue = mixRgb(config.limboColor, config.wakeColor, smoothStep(reveal * 1.8f))
         val stars = 1f - smoothStep((reveal - 0.12f) / 0.88f)
-        graphics.fillGradient(0, 0, width, height, tinted(0x080b1b, mist), tinted(0x18243b, mist))
+        graphics.fillGradient(0, 0, width, height, tinted(0x080b1b, mist), tinted(mixRgb(0x101832, hue, 0.14f), mist))
         if (!config.plainInterface) {
-            if (config.etherealSky) EtherealSky.render(graphics, time, 0.88f * mist, 0x70b9b8)
+            if (config.etherealSky) EtherealSky.render(graphics, time, 0.88f * mist, hue)
             graphics.drawManaged {
                 particles.draw(graphics, width, height, time + 25f, 0.45f * stars, null, reducedMotion,
-                    config.starCount.coerceAtMost(180), 0xa2d8d6, 0x809fd6, false)
+                    config.starCount.coerceAtMost(180), hue, 0x809fd6, false)
             }
         }
         val textOpacity = waking?.let { 1f - smoothStep(it / 12f) } ?: 1f

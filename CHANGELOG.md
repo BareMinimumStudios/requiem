@@ -6,6 +6,25 @@ All notable changes to Requiem are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- The Between remembers previous visits, short returns, long lives, personal records and releases from Limbo. A pending decision keeps its dialogue across reconnects and world saves.
+- 36 player thoughts and 108 replies in three voices, with separate text colors, resource pack translations, an optional silent mode and configurable life hints.
+- The eye and shards form from stars as The Between answers. Adjustable auroras, parallax, glints, stardust, constellations and a lighter sky preset accompany the dialogue.
+- Stereo wind, crystalline chimes, a resonant reply, a low final-life sound and a wake-up cue. Spectator fades through warm light, while Limbo shifts from blue-green to dawn.
+- Low-flash mode skips the memory flicker and fast flight. Reduced motion still allows click-through dialogue.
+
+### Changed
+
+- Install 0.2.0 on the server and all clients together. The decision packet now includes the dialogue context and variation. Existing saves load without a history.
+
+### Fixed
+
+- Fabric 26.3 development launches load Fzzy Config’s nested libraries without requiring loose JARs in the mods folder.
+- The 26.3 nebula continues to drift after ten minutes. Its time scale now matches 1.21.1.
+
 ## [0.1.5] - 2026-12-29
 
 ### Changed
@@ -84,7 +103,8 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.2...v0.1.3

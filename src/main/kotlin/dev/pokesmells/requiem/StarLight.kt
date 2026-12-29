@@ -5,10 +5,10 @@ internal fun tinted(rgb: Int, opacity: Float): Int =
 
 internal inline fun drawStar(
     x: Int, y: Int, size: Int, tint: Int, opacity: Float, flare: Float,
-    fill: (Int, Int, Int, Int, Int) -> Unit,
+    bloom: Float = 1f, fill: (Int, Int, Int, Int, Int) -> Unit,
 ) {
     // Cross the two axes at the pixel core. Small stars ease into the glow with the flare.
-    val glow = tinted(tint, opacity * 0.12f * if (size > 1) 1f else flare)
+    val glow = tinted(tint, opacity * bloom * 0.12f * if (size > 1) 1f else flare)
     if (glow ushr 24 != 0) {
         fill(x - 2, y, x + size + 2, y + size, glow)
         fill(x, y - 2, x + size, y + size + 2, glow)

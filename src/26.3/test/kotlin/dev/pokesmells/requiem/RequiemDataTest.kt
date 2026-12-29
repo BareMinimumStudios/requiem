@@ -17,6 +17,23 @@ class RequiemDataTest {
     private val player = UUID.fromString("e3a98571-4305-44de-9fba-3dce37c464b6")
 
     @Test
+    fun restoredVisitRetainsThePairAndPreviousHistory() {
+        val rules = MortalityRules(voluntaryFinalDeath = true, finalPolicy = FinalPolicy.LIMBO)
+        val first = rules.begin(player, "Alex", DeathCause.MOB, PlayerRecord()).rememberDeath(5000, 2400, 72000)
+        val awake = first.decide(first.pending!!.id, Decision.FINAL).leaveSoloLimbo(false)
+        assertEquals(awake, reload(awake))
+        val second = rules.begin(player, "Alex", DeathCause.MOB, reload(awake)).rememberDeath(600, 2400, 72000)
+        val restored = reload(second.decide(second.pending!!.id, Decision.DEFER))
+        assertEquals(second, restored)
+        assertEquals(Encounter.LIMBO, restored.memory.encounter)
+        assertEquals(2, restored.memory.visits)
+        assertEquals(5000, restored.memory.longest)
+        assertEquals(600, restored.memory.lifetime)
+        assertEquals(first.memory.variation, restored.memory.previous)
+        assertEquals(second, rules.begin(player, "Alex", DeathCause.MOB, restored))
+    }
+
+    @Test
     fun deferredDeathRetainsItsDecisionAndLifeBalanceAfterReload() {
         val rules = MortalityRules(
             mode = MortalityMode.LIMITED,

@@ -26,6 +26,22 @@ The last sound you hear is the forest. Then the trees fade, and a few stars come
 
 [Watch all three paths with in-game sound](https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/three-paths.mp4) · 2 min 53 sec · MP4
 
+## The Between remembers
+
+*I was just here.*
+
+**“Yes. You left the door open.”**
+
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye forms above a lavender reply on the player’s second visit to The Between." width="736" style="width: min(100%, 736px);">
+</p>
+
+Your thoughts appear in white. Sometimes a lavender voice answers, and a few stars gather into an eye. Come back right away and it may tease you. Stay away for days and it might ask what you found. If you’ve woken from Limbo, it remembers that too.
+
+Choose a gentle, wry or mysterious voice, mix all three, or keep the sky silent. The conversation takes the same three clicks. You can turn it off entirely.
+
+The eye above is from 0.2.0. The animated previews and full walkthrough show the earlier 0.1.4 cinematics.
+
 ## Return to the world
 
 Your last few moments play backwards. Each memory flickers a little faster and recedes until the stars stretch into light. You hear the world again just before you see it.

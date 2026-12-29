@@ -1,7 +1,60 @@
 {
-  "button_hover": { "sounds": ["requiem_cinematics:button_hover"] },
-  "button_click": { "sounds": ["requiem_cinematics:button_click"] },
-  "arrival": { "sounds": ["requiem_cinematics:arrival"] },
-  "decision_prompt": { "sounds": ["requiem_cinematics:decision_prompt"] },
-  "warp": { "sounds": [{ "name": "requiem_cinematics:warp", "stream": true }] }
+  "button_hover": {
+    "sounds": [
+      "requiem_cinematics:button_hover"
+    ]
+  },
+  "button_click": {
+    "sounds": [
+      "requiem_cinematics:button_click"
+    ]
+  },
+  "arrival": {
+    "sounds": [
+      "requiem_cinematics:arrival"
+    ]
+  },
+  "decision_prompt": {
+    "sounds": [
+      "requiem_cinematics:decision_prompt"
+    ]
+  },
+  "warp": {
+    "sounds": [
+      {
+        "name": "requiem_cinematics:warp",
+        "stream": true
+      }
+    ]
+  },
+  "voice": {
+    "sounds": [
+      "requiem_cinematics:voice"
+    ]
+  },
+  "wind_left": {
+    "sounds": [
+      "requiem_cinematics:wind_left"
+    ]
+  },
+  "wind_right": {
+    "sounds": [
+      "requiem_cinematics:wind_right"
+    ]
+  },
+  "deep": {
+    "sounds": [
+      "requiem_cinematics:deep"
+    ]
+  },
+  "wake": {
+    "sounds": [
+      "requiem_cinematics:wake"
+    ]
+  },
+  "crystal": {
+    "sounds": [
+      "requiem_cinematics:crystal"
+    ]
+  }
 }

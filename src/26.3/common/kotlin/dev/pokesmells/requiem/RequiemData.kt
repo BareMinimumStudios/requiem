@@ -34,6 +34,18 @@ class RequiemData : SavedData() {
             record.remainingLives?.let { entry.putInt("lives", it) }
             record.finalPolicy?.let { entry.putString("final", it.name) }
             entry.putBoolean("introSeen", record.introSeen)
+            with(record.memory) {
+                if (visits > 0) {
+                    entry.putInt("visits", visits)
+                    entry.putInt("longest", longest)
+                    entry.putInt("lifetime", lifetime)
+                    entry.putBoolean("refused", refused)
+                    entry.putBoolean("escaped", escaped)
+                    entry.putString("encounter", encounter.name)
+                    entry.putInt("variation", variation)
+                    entry.putInt("previous", previous)
+                }
+            }
             record.pending?.let { pending ->
                 val death = CompoundTag()
                 death.store("id", UUIDUtil.CODEC, pending.id)
@@ -97,6 +109,12 @@ class RequiemData : SavedData() {
                 result.records[uuid] = PlayerRecord(
                     entry.lives(), pending, entry.getString("final").map(FinalPolicy::valueOf).orElse(null),
                     entry.getBooleanOr("introSeen", false),
+                    VisitMemory(
+                        entry.getIntOr("visits", 0), entry.getIntOr("longest", 0), entry.getIntOr("lifetime", 0),
+                        entry.getBooleanOr("refused", false), entry.getBooleanOr("escaped", false),
+                        Encounter.entries.find { it.name == entry.getStringOr("encounter", "") } ?: Encounter.FIRST,
+                        entry.getIntOr("variation", 0), entry.getIntOr("previous", -1),
+                    ),
                 )
             }
             return result

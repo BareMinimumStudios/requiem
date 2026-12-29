@@ -21,11 +21,16 @@ layout(location = 0) out vec2 uv;
 layout(location = 1) flat out vec4 tint;
 layout(location = 2) flat out vec2 scene;
 layout(location = 3) flat out vec2 pointer;
+layout(location = 4) flat out vec2 effects;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
-    uv = step(vec2(1.5), UV0);
-    pointer = UV0 - 2.0 * uv;
+    // Each four-unit UV tile carries the same local quad and pointer coordinates.
+    vec2 tile = floor(UV0 * 0.25);
+    vec2 local = UV0 - 4.0 * tile;
+    uv = step(vec2(1.5), local);
+    pointer = local - 2.0 * uv;
+    effects = vec2(mod(tile.x, 64.0) / 63.0, floor(tile.x / 64.0));
     tint = Color;
-    scene = vec2(float(UV2.x) * 0.5, float(UV2.y) / 1024.0);
+    scene = vec2(tile.y * 600.0 + float(UV2.x) / 40.0, float(UV2.y) / 1024.0);
 }

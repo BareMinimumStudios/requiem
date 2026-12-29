@@ -21,7 +21,7 @@ internal fun releaseBannedCommand(admin: Predicate<CommandSourceStack>, save: (M
                     context.source.sendFailure(Component.translatable("requiem_cinematics.no_offline_ban"))
                     return@executes 0
                 }
-                data.update(id, PlayerRecord(IntegerArgumentType.getInteger(context, "lives"), introSeen = true))
+                data.update(id, data.record(id).release(IntegerArgumentType.getInteger(context, "lives")))
                 save(server)
                 context.source.sendSuccess({ Component.translatable("requiem_cinematics.ban_cleared", id.toString()) }, true)
                 1

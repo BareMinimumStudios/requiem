@@ -70,11 +70,24 @@ data class PlayerRecord(
     val pending: PendingDeath? = null,
     val finalPolicy: FinalPolicy? = null,
     val introSeen: Boolean = false,
+    val memory: VisitMemory = VisitMemory(),
 ) {
     fun leaveSoloLimbo(hardcoreWorld: Boolean): PlayerRecord {
         if (finalPolicy != FinalPolicy.LIMBO || pending != null) return this
         if (hardcoreWorld) return copy(finalPolicy = FinalPolicy.SPECTATOR)
-        return copy(finalPolicy = null, remainingLives = remainingLives?.coerceAtLeast(1))
+        return copy(finalPolicy = null, remainingLives = remainingLives?.coerceAtLeast(1),
+            memory = memory.afterLimbo())
+    }
+
+    fun release(lives: Int) = PlayerRecord(lives, introSeen = true,
+        memory = if (finalPolicy == FinalPolicy.LIMBO) memory.afterLimbo() else memory)
+
+    private fun VisitMemory.afterLimbo() = if (visits == 0) this else copy(escaped = true)
+
+    fun rememberDeath(ticks: Int, soon: Int, long: Int): PlayerRecord {
+        val death = pending ?: return this
+        if (death.canReturn && death.respawnMode == RespawnMode.VANILLA) return this
+        return copy(memory = memory.arrive(death.id, death.lives, ticks, soon, long))
     }
 
     fun decide(id: UUID, choice: Decision): PlayerRecord {
@@ -82,7 +95,10 @@ data class PlayerRecord(
         if (id != death.id) return this
         return when (choice) {
             Decision.RETURN -> if (death.canReturn) copy(pending = null) else this
-            Decision.FINAL -> if (death.canFinalize) copy(pending = null, finalPolicy = death.policy) else this
+            Decision.FINAL -> if (death.canFinalize) copy(
+                pending = null, finalPolicy = death.policy,
+                memory = if (death.canReturn && memory.visits > 0) memory.copy(refused = true) else memory,
+            ) else this
             Decision.DEFER -> this
         }
     }

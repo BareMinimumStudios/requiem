@@ -28,6 +28,9 @@ internal class DreamParticles {
         val limit = if (stretch > 0f) anchorCount * 3 else anchorCount
         val halfWidth = width * 0.5f
         val halfHeight = height * 0.5f
+        val config = RequiemSettings.config
+        val gravity = config.cursorGravity.coerceIn(0.0, 2.0).toFloat()
+        val bloom = config.bloomStrength.coerceIn(0.0, 1.5).toFloat()
         val pointerRadius = minOf(width, height) * 0.20f
         val trails = ArrayList<Trail>()
 
@@ -77,7 +80,7 @@ internal class DreamParticles {
                 val dy = headY - pointerY
                 val distance = if (abs(dx) < pointerRadius && abs(dy) < pointerRadius) hypot(dx, dy) else 0f
                 if (distance in 0.01f..<pointerRadius) {
-                    val push = 8f * cursorStrength * smoothStep(1f - distance / pointerRadius) * distance / (distance + 12f)
+                    val push = 8f * gravity * cursorStrength * smoothStep(1f - distance / pointerRadius) * distance / (distance + 12f)
                     headX += dx * push / distance
                     headY += dy * push / distance
                 }
@@ -85,7 +88,7 @@ internal class DreamParticles {
             if (anchored && stretch < 1f) {
                 val rays = if (index % 8 == 0 && !reducedMotion) smoothStep((flare - 0.38f) / 0.62f) else 0f
                 drawStar(headX.toInt(), headY.toInt(), layer.size, tint,
-                    brightness * (1f - stretch), rays, graphics::fill)
+                    brightness * (1f - stretch), rays, bloom, graphics::fill)
             }
             if (stretch > 0f) {
                 val radius = hypot(x, y).coerceAtLeast(0.001f)

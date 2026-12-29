@@ -14,6 +14,8 @@ data class DeathView(
     val canFinalize: Boolean,
     val canDefer: Boolean,
     val presentation: DeathPresentation = DeathPresentation.DECISION,
+    val encounter: Encounter = Encounter.FIRST,
+    val variation: Int = 0,
 ) : CustomPacketPayload {
     override fun type() = TYPE
 
@@ -26,12 +28,14 @@ data class DeathView(
                 buf.writeEnum(view.cause)
                 buf.writeBoolean(view.canFinalize)
                 buf.writeBoolean(view.canDefer)
-                // Decision and transition retain the original false and true encodings.
                 buf.writeEnum(view.presentation)
+                buf.writeEnum(view.encounter)
+                buf.writeVarInt(view.variation)
             },
             { buf ->
                 DeathView(buf.readUUID(), buf.readVarInt(), buf.readEnum(DeathCause::class.java),
-                    buf.readBoolean(), buf.readBoolean(), buf.readEnum(DeathPresentation::class.java))
+                    buf.readBoolean(), buf.readBoolean(), buf.readEnum(DeathPresentation::class.java),
+                    buf.readEnum(Encounter::class.java), buf.readVarInt())
             },
         )
     }
