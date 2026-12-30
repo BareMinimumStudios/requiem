@@ -10,7 +10,7 @@
 <a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="docs/branding/community.png" width="144" height="30" alt="Community"></a>
 </div>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge (1.20.1) · NeoForge (1.21.1 and 26.x)</strong></p>
+<p align="center" style="text-align: center;"><strong>Requiem 0.2.3 · Client and server<br>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge · NeoForge</strong></p>
 
 # Requiem
 
@@ -31,7 +31,7 @@ Requiem replaces Minecraft’s death screen with **The Between**. After the last
 - **Hardcore** makes the first qualifying death final.
 - **Disabled** leaves the player on Minecraft's usual death flow.
 
-Servers can decide which PvP, mob, and environmental deaths count, credit a recent attacker, and set exceptions by UUID or player name. Pending decisions survive disconnects and server restarts. Servers can also allow players to choose final death voluntarily. Final death asks for confirmation and can lead to Spectator, a dreamlike Limbo, or a dedicated-server ban.
+Servers can decide which PvP, mob, and environmental deaths count, credit a recent attacker, and set exceptions by UUID or player name. Servers can also allow players to choose final death voluntarily. Final death asks for confirmation and can lead to Spectator, a dreamlike Limbo, or a dedicated-server ban.
 
 ## Make it fit your world
 
@@ -39,7 +39,9 @@ Change the dialogue, colors, particle density, timing, and sounds. Enable a firs
 
 ## Installation
 
-Use the matching Requiem build on the client and server. Use Forge only on 1.20.1, NeoForge on the later versions, or Fabric on any supported version.
+Install the same Requiem version and its dependencies on the client and server. Choose the JAR for your exact Minecraft version and loader. For example, a NeoForge server on 26.4.1 needs `Requiem-0.2.3+26.4.1-neoforge.jar`.
+
+**New in 0.2.3** · Requiem now runs on Minecraft 1.20.1 with Fabric or Forge, and on 26.4 and 26.4.1 with Fabric or NeoForge. Both 26.4 versions include a fix for dedicated server startup. All six new builds passed [two-player tests](DEVELOPMENT.md#verified-locally) for resurrection, death filters, reconnects and Limbo.
 
 | Loader | Required dependencies |
 | --- | --- |
@@ -69,7 +71,7 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 - Set `playDecisionArrival` and `playDecisionDialogue` independently to control the arrival fade and dialogue before the choices. Adjust `decisionWorldFadeTicks`, `decisionArrivalPauseTicks`, and `decisionSkyFadeTicks` to tune the arrival.
 - The Between can answer a randomized thought in a second color. Set `betweenVoice = "SILENT"` for the original inner monologue. Turn off `varyDecisionDialogue` for two pauses and the opening question.
 - Use `showLivesRemaining` to display the balance, `showLastMoments` to control memories, and `firstJoinCinematic` to enable the arrival sequence.
-- Use `/requiem release <online player> <lives>` to release a player from Limbo and set their limited-mode allocation. On an integrated server, the ban policy falls back to Spectator.
+- Set `permanentDeathPolicy` to `SPECTATOR`, `LIMBO` or `BAN`. A ban falls back to Spectator in a single-player or LAN world.
 
 ### Show The Between only for selected deaths
 
@@ -88,7 +90,7 @@ creditRecentAttacker = false
 
 Enable any combination of the three causes. For mob kills only, leave just `chargeMobDeaths` on. For falls, drowning and other environmental deaths only, leave just `chargeEnvironmentalDeaths` on. With `creditRecentAttacker = true`, a fall after a hit can count as a player or mob kill.
 
-Excluded deaths follow vanilla respawn rules without spending a life or recording a visit. Turning all three causes off skips The Between for every new death. Existing decisions, first-join cinematics and final outcomes are unaffected.
+Excluded deaths follow vanilla respawn rules without spending a life or recording a visit. With the filter enabled, turning all three causes off skips The Between for every new death. Existing decisions, first-join cinematics and final outcomes are unaffected.
 
 ### The Between remembers
 
@@ -122,17 +124,29 @@ Resource packs can replace [the dialogue](src/main/resources/assets/requiem_cine
 | `thoughtAliveText` | Am I still here? |
 | `thoughtHereText` | How long have I been here? |
 
+## Reconnecting
+
+| When you disconnect | What happens when you rejoin |
+| --- | --- |
+| While a decision is pending | The same decision is waiting. You keep the same life balance, even after a server restart. |
+| During the flight back | Once the server has accepted your return, you return directly to gameplay without replaying the flight. |
+| In Limbo | You return to Limbo until you wake up in a private world or an operator releases you. |
+
 ## Leaving Limbo
 
 In a private single-player world, click **Wake up** to return without cheats. You keep any lives you had left. If you ran out in Limited mode, you get one life. In a vanilla Hardcore world the button says **Spectate** and keeps you in Spectator mode. Set `allowSoloLimboWake = false` to require operator intervention.
 
-While a world is open to LAN, an operator can use `/requiem release <online player> <lives>`. The host can also save and reopen the world privately to use the solo button. Dedicated servers always require an operator.
+On a dedicated server or in a world open to LAN, an operator can run `/requiem release <online player> <lives>`. The player must be online and the life count must be at least 1. For example, `/requiem release Alex 4` wakes Alex and sets their balance to four lives in Limited mode. As the stars fade, the sounds of the world return.
 
-To reverse a Requiem ban on a dedicated server, an admin must first run `/requiem release-banned <uuid> <lives>` while the player is offline, then `/pardon <name>`. The first command clears only Requiem’s saved outcome. Check the UUID in `banned-players.json`.
+A LAN host can also save and reopen the world privately to use **Wake up**.
+
+To reverse a Requiem ban on a dedicated server, an admin must first run `/requiem release-banned <uuid> <lives>` while the player is offline, then `/pardon <name>`. Use a life count of at least 1. The first command clears only Requiem’s saved outcome. Check the UUID in `banned-players.json`.
 
 ## Build from source
 
 Run `gradlew.bat build` on Windows or `sh gradlew build` for the default 1.21.1 build. Choose another version with `"-PminecraftTarget=26.4.1"`, for example. Install Python 3.11+ and the matching JDKs listed in the [development and verification notes](DEVELOPMENT.md). Both loader JARs appear in `build/<minecraft>/libs/`.
+
+To test and stage all ten builds in PowerShell 7, run `./scripts/build-release.ps1 -GameVersion all`. The [release guide](docs/RELEASE.md) covers checksums, release notes and publishing.
 
 Requiem uses the internal mod ID `requiem_cinematics`.
 

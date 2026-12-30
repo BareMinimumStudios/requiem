@@ -10,17 +10,17 @@ All notable changes to Requiem are documented here. This project follows
 
 ### Added
 
-- Minecraft 1.20.1 support on Fabric and Forge with Java 17.
-- Minecraft 26.4 and 26.4.1 support on Fabric and NeoForge with Java 25.
-- Per-version release preparation and loader selection, with checks for shaders, audio, mixins and metadata.
+- Minecraft 1.20.1 builds for Fabric and Forge on Java 17.
+- Minecraft 26.4 and 26.4.1 builds for Fabric and NeoForge on Java 25.
+- A release workflow that can prepare all ten JARs or target a single Minecraft version. Storefront uploads can be limited to one loader.
 
 ### Changed
 
-- Each Minecraft target now builds in its own directory. Install the same Requiem version on the client and server and choose the JAR for your exact Minecraft version and loader.
+- Build outputs are separated by Minecraft version. Staging checks the shaders, sounds, mixins and loader metadata before generating release notes and SHA-256 checksums.
 
 ### Fixed
 
-- Fixed a command registration error that could prevent 26.4 and 26.4.1 dedicated servers from starting. Both release commands now use a life count that Minecraft can send to clients for command suggestions.
+- Fixed a startup crash on 26.4 and 26.4.1 dedicated servers when Minecraft registered `/requiem release` and `/requiem release-banned`. Both commands accept a life count of 1 or more.
 
 ## [0.2.2] - 2026-12-30
 
@@ -127,8 +127,8 @@ All notable changes to Requiem are documented here. This project follows
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
 [Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.3+1.21.1...HEAD
-[0.2.3]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.2...v0.2.3+1.21.1
-[0.2.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.1...v0.2.2
+[0.2.3]: https://github.com/BareMinimumStudios/requiem/compare/2f0fca54e379d1967c0db1cd09fb3664d1333b16...v0.2.3+1.21.1
+[0.2.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.1...2f0fca54e379d1967c0db1cd09fb3664d1333b16
 [0.2.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.2.1
 [0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/ac19880e64c75b82107fe8ada2d9945c69138d87...v0.1.3

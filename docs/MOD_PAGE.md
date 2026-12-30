@@ -10,7 +10,7 @@
 <a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/branding/community.png" width="144" height="30" alt="Community"></a>
 </div>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge (1.20.1) · NeoForge (1.21.1 and 26.x)</strong></p>
+<p align="center" style="text-align: center;"><strong>Requiem 0.2.3 · Client and server<br>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge · NeoForge</strong></p>
 
 **Requiem** replaces Minecraft’s death screen with **The Between**.
 
@@ -20,7 +20,7 @@ You land two hits on the bridge. With half a heart left, you see the zombie rais
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/the-between.webp" alt="The player dodges a zombie and swings twice on a cherry-lined bridge before the world fades into stars." width="736" style="width: min(100%, 736px);">
 </p>
 
-The bridge fades. A low hum lingers among the stars. Click through a short conversation, then decide whether to return. If you leave the choice for later, it’ll be waiting when you reconnect, even after a server restart.
+The bridge fades. A low hum lingers among the stars. Click through a short conversation, then decide whether to return. If you need more time, leave the choice for later. It survives a server restart, and reconnecting won’t cost you another life.
 
 **Lives are unlimited by default.** You can return as often as you like.
 
@@ -46,7 +46,7 @@ A second exchange recalls how you died. An arrow might leave you flinching. Afte
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/resurrection.webp" loading="lazy" decoding="async" alt="Starlight streaks past as the bridge comes back into view and the player steps forward." width="736" style="width: min(100%, 736px);">
 </p>
 
-Your memories of the fight play in reverse. Soft glimpses of your last moments flicker faster and shrink into the distance. The stars stretch into light. You hear the world again just before you see it.
+Your memories of the fight play in reverse. Soft glimpses of your last moments flicker faster and shrink into the distance. The stars stretch into light. You hear the world again just before you see it. If you disconnect during the flight, you’ll return to gameplay when you reconnect.
 
 Requiem holds up to twelve small frames in memory. It never writes them to disk. Disable memories in settings, or press **Skip** during the flight.
 
@@ -60,7 +60,9 @@ Requiem asks for confirmation when you run out of lives or choose to let go. The
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/assets/gameplay/limbo.webp" loading="lazy" decoding="async" alt="A blue-green sky dissolves back into the lanterns on the bridge as an operator releases the player from Limbo." width="736" style="width: min(100%, 736px);">
 </p>
 
-You trade shots with a skeleton, draw your sword and rush in. One last arrow sends you back to The Between. This time you choose to let go. The stars turn teal and drift more slowly. In a private single-player world, choose **Wake up** to return without cheats. Vanilla Hardcore offers **Spectate** instead. On a server, an operator can release you.
+You trade shots with a skeleton, draw your sword and rush in. One last arrow sends you back to The Between. This time you choose to let go. The stars turn teal and drift more slowly. Leave and come back, and you’ll still be here.
+
+In a private single-player world, choose **Wake up** to return without cheats. Vanilla Hardcore offers **Spectate** instead. On a dedicated server, an operator can release you while you’re online. The stars fade into daylight and the sounds of the world drift back in.
 
 ### Spectator
 
@@ -75,20 +77,23 @@ Dedicated servers can also choose a **ban**. The [release guide](https://github.
 ## Make it yours
 
 - **Lives** · Choose unlimited returns, limited lives, Hardcore or vanilla respawning. Set exceptions by UUID or username.
-- **Deaths** · Choose which deaths cost a life. Enable `onlyShowForEnabledCauses` to show The Between for those deaths alone. You can have a PvP-only screen even with unlimited lives.
+- **Deaths** · Pick any mix of PvP, mob and environmental deaths. Enable `onlyShowForEnabledCauses` to show The Between only for that mix, even with unlimited lives. Other deaths use Minecraft’s respawn screen and cost no life.
 - **Atmosphere** · Adjust the eye, stars, colors, sounds and fades. Keep the full conversation, shorten it or go straight to the choices.
 - **Accessibility** · Reduce motion and flashes, mute the cinematic or use standard buttons.
 
 ## Installation
 
-Install matching versions on the client and server. The optional death screen filter is available from Requiem 0.2.2. Use Java 17 for Minecraft 1.20.1, Java 21 for 1.21.1 and Java 25 for the supported 26.x versions.
+Install the same Requiem build and dependencies on the client and server. Pick the file for your exact Minecraft version and loader.
 
-- **Fabric** requires Fabric API, Fabric Language Kotlin and Fzzy Config.
-- **Forge** (1.20.1) and **NeoForge** (1.21.1 and 26.x) require Kotlin for Forge and Fzzy Config.
+- **1.20.1** · Fabric or Forge · Java 17
+- **1.21.1** · Fabric or NeoForge · Java 21
+- **26.3, 26.4 and 26.4.1** · Fabric or NeoForge · Java 25
+
+All builds require **Fzzy Config**. Fabric also needs **Fabric API** and **Fabric Language Kotlin**. Forge and NeoForge need **Kotlin for Forge**. For Minecraft 26.4.1, use the 26.4 build of Fzzy Config for your loader.
 
 **Incapacitated 2.0.1** is optional on Minecraft 1.21.1. Being revived costs no life. Requiem waits for an actual death, including give-up and overkill.
 
-[Configuration](https://github.com/BareMinimumStudios/requiem/blob/main/README.md#configuration) · [Report an issue](https://github.com/BareMinimumStudios/requiem/issues) · [Forks](https://github.com/BareMinimumStudios/requiem/forks) · [Stars](https://github.com/BareMinimumStudios/requiem/stargazers) · [License](https://github.com/BareMinimumStudios/requiem/blob/main/LICENSE) · [Ko-fi](https://ko-fi.com/pokesmells)
+[Configuration](https://github.com/BareMinimumStudios/requiem/blob/main/README.md#configuration) · [Changelog](https://github.com/BareMinimumStudios/requiem/blob/main/CHANGELOG.md) · [Report an issue](https://github.com/BareMinimumStudios/requiem/issues) · [Forks](https://github.com/BareMinimumStudios/requiem/forks) · [Stars](https://github.com/BareMinimumStudios/requiem/stargazers) · [License](https://github.com/BareMinimumStudios/requiem/blob/main/LICENSE) · [Ko-fi](https://ko-fi.com/pokesmells)
 
 ## Sponsor
 
