@@ -21,6 +21,7 @@ data class MortalityRules(
     val respawnMode: RespawnMode = RespawnMode.MANUAL,
     val automaticDelaySeconds: Int = 5,
     val overrides: Map<String, PlayerOverride> = emptyMap(),
+    val onlyShowForEnabledCauses: Boolean = false,
 ) {
     fun begin(
         player: UUID,
@@ -32,6 +33,8 @@ data class MortalityRules(
         echo: DeathEcho = DeathEcho.of("", cause),
     ): PlayerRecord {
         if (previous.pending != null || previous.finalPolicy != null) return previous
+        val enabledCause = cause in chargedCauses
+        if (onlyShowForEnabledCauses && !enabledCause) return previous
         val override = overrides[player.toString()] ?: overrides[name.lowercase(Locale.ROOT)]
         val effectiveMode = override?.mode ?: mode
         if (effectiveMode == MortalityMode.DISABLED) return previous
@@ -40,7 +43,7 @@ data class MortalityRules(
             MortalityMode.LIMITED -> previous.remainingLives ?: (override?.lives ?: defaultLives).coerceAtLeast(1)
             MortalityMode.HARDCORE -> 1
             else -> null
-        }?.let { if (cause in chargedCauses) (it - 1).coerceAtLeast(0) else it }
+        }?.let { if (enabledCause) (it - 1).coerceAtLeast(0) else it }
         return previous.copy(
             remainingLives = if (effectiveMode == MortalityMode.LIMITED) remaining else previous.remainingLives,
             pending = PendingDeath(

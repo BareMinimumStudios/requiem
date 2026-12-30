@@ -9,6 +9,7 @@ import net.minecraft.client.Screenshot
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.multiplayer.ClientPacketListener
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.resources.Identifier
@@ -40,6 +41,7 @@ internal object RequiemRecap {
     private var textureId = 0L
     private var connection: ClientPacketListener? = null
     private var level: ClientLevel? = null
+    private var capturePlayer: LocalPlayer? = null
     private var transaction: UUID? = null
     private var lastSample = 0L
     private var returning = false
@@ -69,9 +71,11 @@ internal object RequiemRecap {
             client.gui.overlay() != null || !player.isAlive || player.isSpectator || !client.options.cameraType.isFirstPerson
         ) return
 
-        if (level !== world) {
+        // Vanilla respawns can replace the player without changing the world.
+        if (level !== world || capturePlayer !== player) {
             clear(client)
             level = world
+            capturePlayer = player
         }
         val now = System.nanoTime()
         if (now - lastSample < SAMPLE_NS) return
@@ -124,7 +128,7 @@ internal object RequiemRecap {
         when (view.presentation) {
             DeathPresentation.DECISION -> {
                 if (transaction == view.transaction) return
-                if (transaction != null || level !== client.level) clear(client)
+                if (transaction != null || level !== client.level || capturePlayer !== client.player) clear(client)
                 val now = System.nanoTime()
                 while (frames.isNotEmpty() && now - frames.first().time > MAX_AGE_NS) {
                     frames.removeFirst().close(client)
@@ -219,5 +223,6 @@ internal object RequiemRecap {
         returning = false
         lastSample = 0L
         level = null
+        capturePlayer = null
     }
 }

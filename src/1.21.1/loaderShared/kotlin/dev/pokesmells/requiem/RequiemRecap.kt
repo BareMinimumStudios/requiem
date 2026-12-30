@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.multiplayer.ClientPacketListener
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.resources.ResourceLocation
 import org.lwjgl.opengl.GL11C.GL_COLOR_BUFFER_BIT
@@ -52,6 +53,7 @@ internal object RequiemRecap {
     private var captureFailed = false
     private var connection: ClientPacketListener? = null
     private var level: ClientLevel? = null
+    private var capturePlayer: LocalPlayer? = null
     private var transaction: UUID? = null
     private var lastSample = 0L
     private var returning = false
@@ -79,9 +81,11 @@ internal object RequiemRecap {
             client.overlay != null || !player.isAlive || player.isSpectator || !client.options.cameraType.isFirstPerson
         ) return
 
-        if (level !== world) {
+        // Vanilla respawns can replace the player without changing the world.
+        if (level !== world || capturePlayer !== player) {
             clear(client)
             level = world
+            capturePlayer = player
         }
         val now = System.nanoTime()
         if (now - lastSample < SAMPLE_NS) return
@@ -160,7 +164,7 @@ internal object RequiemRecap {
         when (view.presentation) {
             DeathPresentation.DECISION -> {
                 if (transaction == view.transaction) return
-                if (transaction != null || level !== client.level) clear(client)
+                if (transaction != null || level !== client.level || capturePlayer !== client.player) clear(client)
                 val now = System.nanoTime()
                 while (frames.isNotEmpty() && now - frames.first().time > MAX_AGE_NS) {
                     frames.removeFirst().close(client)
@@ -260,5 +264,6 @@ internal object RequiemRecap {
         returning = false
         lastSample = 0L
         level = null
+        capturePlayer = null
     }
 }

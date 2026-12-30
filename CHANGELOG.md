@@ -6,6 +6,16 @@ All notable changes to Requiem are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-30
+
+### Added
+
+- Enable `onlyShowForEnabledCauses` to show The Between only for the selected PvP, mob or environmental deaths, even with unlimited lives. Other deaths follow vanilla respawn rules. The setting defaults to off.
+
+### Fixed
+
+- A quick death after a vanilla respawn no longer replays memories from the previous life.
+
 ## [0.2.1] - 2026-12-29
 
 ### Added
@@ -100,7 +110,8 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.2.1
 [0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/BareMinimumStudios/requiem/compare/ac19880e64c75b82107fe8ada2d9945c69138d87...v0.1.3

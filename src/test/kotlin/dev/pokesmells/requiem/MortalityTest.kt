@@ -6,6 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class MortalityTest {
@@ -34,6 +35,53 @@ class MortalityTest {
         assertFalse(unlimited.canFinalize)
         assertNull(unlimited.lives)
         assertEquals(empty, MortalityRules(mode = MortalityMode.DISABLED).begin(player, "Alex", DeathCause.MOB, empty))
+    }
+
+    @Test
+    fun screenFilterUsesEveryCombinationOfCausesEvenWithUnlimitedLives() {
+        val previous = PlayerRecord(remainingLives = 2, memory = VisitMemory(visits = 3))
+        for (mask in 0 until (1 shl DeathCause.entries.size)) {
+            val enabled = DeathCause.entries.filter { mask and (1 shl it.ordinal) != 0 }.toSet()
+            for (mode in MortalityMode.entries) {
+                val rules = MortalityRules(mode = mode, chargedCauses = enabled, onlyShowForEnabledCauses = true)
+                for (cause in DeathCause.entries) {
+                    val result = rules.begin(player, "Alex", cause, previous)
+                    if (mode == MortalityMode.DISABLED || cause !in enabled) {
+                        assertSame(previous, result)
+                        continue
+                    }
+                    val death = assertNotNull(result.pending)
+                    assertEquals(cause, death.cause)
+                    assertEquals(if (mode == MortalityMode.LIMITED) 1 else 2, result.remainingLives)
+                    when (mode) {
+                        MortalityMode.UNLIMITED -> assertNull(death.lives)
+                        MortalityMode.LIMITED -> assertEquals(1, death.lives)
+                        MortalityMode.HARDCORE -> assertFalse(death.canReturn)
+                        MortalityMode.DISABLED -> error("Disabled deaths must be skipped")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun skippedDeathPreservesUninitializedLivesAndDoesNotCancelDeferredChoices() {
+        val rules = MortalityRules(
+            mode = MortalityMode.DISABLED,
+            chargedCauses = setOf(DeathCause.PLAYER),
+            onlyShowForEnabledCauses = true,
+            overrides = mapOf("alex" to PlayerOverride(MortalityMode.LIMITED, 2)),
+        )
+        val fresh = PlayerRecord()
+        assertSame(fresh, rules.begin(player, "Alex", DeathCause.MOB, fresh))
+        val hit = rules.begin(player, "Alex", DeathCause.PLAYER, fresh, echo = DeathEcho.FALL)
+        val pending = assertNotNull(hit.pending)
+        assertEquals(1, pending.lives)
+        assertEquals(DeathEcho.FALL, pending.echo)
+        val deferred = hit.decide(pending.id, Decision.DEFER)
+        val changed = rules.copy(chargedCauses = emptySet())
+        assertSame(deferred, changed.begin(player, "Alex", DeathCause.PLAYER, deferred))
+        assertEquals(1, deferred.decide(pending.id, Decision.RETURN).remainingLives)
     }
 
     @Test

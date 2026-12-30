@@ -77,13 +77,32 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 - Use `showLivesRemaining` to display the balance, `showLastMoments` to control memories, and `firstJoinCinematic` to enable the arrival sequence.
 - Use `/requiem release <online player> <lives>` to release a player from Limbo and set their limited-mode allocation. On an integrated server, the ban policy falls back to Spectator.
 
+### Show The Between only for selected deaths
+
+In 0.2.2, set `onlyShowForEnabledCauses` on the server or in your single-player config. By default it is off, so the three death settings only control life deductions. Turn it on to use the same settings for the screen, even with unlimited lives.
+
+For **player kills only**, edit these values in `config/requiem_cinematics/settings.toml`.
+
+```toml
+mortality = "UNLIMITED"
+onlyShowForEnabledCauses = true
+chargePlayerDeaths = true
+chargeMobDeaths = false
+chargeEnvironmentalDeaths = false
+creditRecentAttacker = false
+```
+
+Enable any combination of the three causes. For mob kills only, leave just `chargeMobDeaths` on. For falls, drowning and other environmental deaths only, leave just `chargeEnvironmentalDeaths` on. With `creditRecentAttacker = true`, a fall after a hit can count as a player or mob kill.
+
+Excluded deaths follow vanilla respawn rules without spending a life or recording a visit. Turning all three causes off skips The Between for every new death. Existing decisions, first-join cinematics and final outcomes are unaffected.
+
 ### The Between remembers
 
 <p align="center" style="text-align: center;">
 <img src="docs/assets/gameplay/eye.webp" loading="lazy" decoding="async" alt="The eye answers a memory of the fight, then fades as the choices appear." width="736" style="width: min(100%, 736px);">
 </p>
 
-Upgrade the server and clients together for 0.2.1. The server owns visit history. Each pending choice keeps a single context and variation. Reconnecting or choosing later does not reroll the line. The encounter can reflect a quick return, a long life, a new record, returning from Limbo or an earlier voluntary final death. The last life and final death take priority.
+Keep the server and clients on the same version. The server owns visit history. Each pending choice keeps a single context and variation. Reconnecting or choosing later does not reroll the line. The encounter can reflect a quick return, a long life, a new record, returning from Limbo or an earlier voluntary final death. The last life and final death take priority.
 
 | Setting | What it does |
 | --- | --- |

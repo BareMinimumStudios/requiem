@@ -15,6 +15,7 @@ class RequiemConfig : Config(id("settings")) {
     var chargePlayerDeaths = true
     var chargeMobDeaths = true
     var chargeEnvironmentalDeaths = true
+    var onlyShowForEnabledCauses = false
     var creditRecentAttacker = true
     var allowVoluntaryFinalDeath = false
     var allowSoloLimboWake = true
@@ -136,6 +137,7 @@ class RequiemConfig : Config(id("settings")) {
                 if (chargeEnvironmentalDeaths) add(DeathCause.ENVIRONMENT)
             }, allowVoluntaryFinalDeath, allowDeferredDecision, permanentDeathPolicy,
             respawn, automaticDelaySeconds, overrides,
+            onlyShowForEnabledCauses = onlyShowForEnabledCauses,
         )
     }
 }

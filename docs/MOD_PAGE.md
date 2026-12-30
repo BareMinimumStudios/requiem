@@ -75,13 +75,13 @@ Dedicated servers can also choose a **ban**. The [release guide](https://github.
 ## Make it yours
 
 - **Lives** · Choose unlimited returns, limited lives, Hardcore or vanilla respawning. Set exceptions by UUID or username.
-- **Deaths** · Decide whether PvP, mobs and the environment cost a life. A recent attacker can still get credit for a fatal fall.
+- **Deaths** · Choose which deaths cost a life. Enable `onlyShowForEnabledCauses` to show The Between for those deaths alone. You can have a PvP-only screen even with unlimited lives.
 - **Atmosphere** · Adjust the eye, stars, colors, sounds and fades. Keep the full conversation, shorten it or go straight to the choices.
 - **Accessibility** · Reduce motion and flashes, mute the cinematic or use standard buttons.
 
 ## Installation
 
-Install matching versions on the client and server. Requiem 0.2.1 adds death-specific dialogue, so update both sides together. Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.3.
+Install matching versions on the client and server. The optional death screen filter is available from Requiem 0.2.2. Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.3.
 
 - **Fabric** requires Fabric API, Fabric Language Kotlin and Fzzy Config.
 - **NeoForge** requires Kotlin for Forge and Fzzy Config.
