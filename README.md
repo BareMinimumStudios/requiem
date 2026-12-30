@@ -10,7 +10,7 @@
 <a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="docs/branding/community.png" width="144" height="30" alt="Community"></a>
 </div>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge (1.20.1) · NeoForge (1.21.1 and 26.x)</strong></p>
 
 # Requiem
 
@@ -39,32 +39,26 @@ Change the dialogue, colors, particle density, timing, and sounds. Enable a firs
 
 ## Installation
 
-Use the matching Requiem build on the client and server. Minecraft 1.21.1 uses Java 21, and Minecraft 26.3 uses Java 25.
+Use the matching Requiem build on the client and server. Use Forge only on 1.20.1, NeoForge on the later versions, or Fabric on any supported version.
 
 | Loader | Required dependencies |
 | --- | --- |
 | Fabric | Fabric API, Fabric Language Kotlin, Fzzy Config |
-| NeoForge | Kotlin for Forge, Fzzy Config |
+| Forge or NeoForge | Kotlin for Forge, Fzzy Config |
 
 Incapacitated 2.0.1 is optional on Minecraft 1.21.1. Requiem waits for an actual death before opening The Between. A successful revive leaves the player's lives alone. Give-up and overkill were checked on dedicated Fabric and NeoForge servers.
 
-### Minecraft 1.21.1 dependencies
+### Build versions
 
-| Component | Fabric | NeoForge |
-| --- | --- | --- |
-| Loader | 0.20.1 | 21.1.267 |
-| Fzzy Config | 0.7.7+1.21 | 0.7.7+1.21+neoforge |
-| Kotlin runtime | Fabric Language Kotlin 1.13.7+kotlin.2.2.21 | Kotlin for Forge 5.11.0 |
-| Fabric API | 0.116.15 | — |
+Use the Fzzy Config 0.7.7 build for your loader and Minecraft version. The 26.4 and 26.4.1 builds share the 26.4 version of Fzzy Config.
 
-### Minecraft 26.3 dependencies
-
-| Component | Fabric | NeoForge |
-| --- | --- | --- |
-| Loader | 0.19.5 | 26.3.0.115 |
-| Fzzy Config | 0.7.7+fix3+26.3 | 0.7.7+fix3+26.3+neoforge |
-| Kotlin runtime | Fabric Language Kotlin 1.14.2+kotlin.2.4.21 | Kotlin for Forge 6.5.0 |
-| Fabric API | 0.167.0+26.3 | — |
+| Minecraft | Java | Fabric Loader / API | Fabric Language Kotlin | Forge or NeoForge | Kotlin for Forge |
+| --- | --- | --- | --- | --- | --- |
+| 1.20.1 | 17 | 0.20.1 / 0.92.12 | 1.13.7 | Forge 47.4.20 | 4.13.0 |
+| 1.21.1 | 21 | 0.20.1 / 0.116.15 | 1.13.7 | NeoForge 21.1.267 | 5.11.0 |
+| 26.3 | 25 | 0.19.5 / 0.167.0 | 1.14.2 | NeoForge 26.3.0.115 | 6.5.0 |
+| 26.4 | 25 | 0.20.1 / 0.169.4 | 1.14.4 | NeoForge 26.4.0.34-beta | 6.7.0 |
+| 26.4.1 | 25 | 0.20.1 / 0.170.1 | 1.14.4 | NeoForge 26.4.1.5-beta | 6.7.0 |
 
 ## Configuration
 
@@ -79,7 +73,7 @@ Settings live in `config/requiem_cinematics/settings.toml`. Edit the file with t
 
 ### Show The Between only for selected deaths
 
-In 0.2.2, set `onlyShowForEnabledCauses` on the server or in your single-player config. By default it is off, so the three death settings only control life deductions. Turn it on to use the same settings for the screen, even with unlimited lives.
+Set `onlyShowForEnabledCauses` on the server or in your single-player config. By default it is off, so the three death settings only control life deductions. Turn it on to use the same settings for the screen, even with unlimited lives.
 
 For **player kills only**, edit these values in `config/requiem_cinematics/settings.toml`.
 
@@ -138,7 +132,7 @@ To reverse a Requiem ban on a dedicated server, an admin must first run `/requie
 
 ## Build from source
 
-Run `gradlew.bat build` on Windows or `sh gradlew build` with Java 21. Pass `-PminecraftTarget=26.3` with Java 25 for the newer target. The loader JARs are written to `build/libs`. See the [development and verification notes](DEVELOPMENT.md) for test coverage and Incapacitated test setup.
+Run `gradlew.bat build` on Windows or `sh gradlew build` for the default 1.21.1 build. Choose another version with `"-PminecraftTarget=26.4.1"`, for example. Install Python 3.11+ and the matching JDKs listed in the [development and verification notes](DEVELOPMENT.md). Both loader JARs appear in `build/<minecraft>/libs/`.
 
 Requiem uses the internal mod ID `requiem_cinematics`.
 

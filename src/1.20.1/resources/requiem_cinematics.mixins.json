@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.pokesmells.requiem.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["ServerPlayerMixin", "ServerGamePacketListenerMixin"],
+  "client": ["CameraMixin", "ReceivingLevelScreenMixin", "SoundEngineMixin", "RecapCaptureMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

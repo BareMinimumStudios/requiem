@@ -6,6 +6,18 @@ All notable changes to Requiem are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-30
+
+### Added
+
+- Minecraft 1.20.1 support on Fabric and Forge with Java 17.
+- Minecraft 26.4 and 26.4.1 support on Fabric and NeoForge with Java 25.
+- Per-version release preparation and loader selection, with checks for shaders, audio, mixins and metadata.
+
+### Changed
+
+- Each Minecraft target now builds in its own directory. Install the same Requiem version on the client and server and choose the JAR for your exact Minecraft version and loader.
+
 ## [0.2.2] - 2026-12-30
 
 ### Added
@@ -110,7 +122,8 @@ All notable changes to Requiem are documented here. This project follows
 - Configurable dialogue, effects, sounds, and accessibility options, with optional Incapacitated 2.0.1 compatibility.
 - Fabric and NeoForge support for Minecraft 1.21.1 on Java 21.
 
-[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.3+1.21.1...HEAD
+[0.2.3]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.2...v0.2.3+1.21.1
 [0.2.2]: https://github.com/BareMinimumStudios/requiem/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.4...v0.2.1
 [0.1.4]: https://github.com/BareMinimumStudios/requiem/compare/v0.1.3...v0.1.4

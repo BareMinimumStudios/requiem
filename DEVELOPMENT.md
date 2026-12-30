@@ -2,27 +2,24 @@
 
 Repository is the user-selected BareMinimumStudios/requiem checkout. Display name is Requiem. Internal mod and asset namespace is requiem_cinematics to avoid Ladysnake's existing requiem ID.
 
-1. Establish Cloche Kotlin targets from DifficultyEx conventions. Use the checked-in Gradle wrapper with Java 21 for 1.21.1 and Java 25 for 26.3.
+1. Establish Cloche Kotlin targets from DifficultyEx conventions. Use the checked-in Gradle wrapper and the toolchains below.
 2. Implement shared mortality rules, UUID-over-name overrides, cause filters and transaction snapshots. Test all modes, cause filters, duplicate decisions and last-life behavior.
 3. Record true deaths in overworld SavedData. Build loader-native packets authenticated by the connection. Verify reconnect, server restart, stale and replayed decisions, vanilla respawn bypass, and failed delivery recovery.
 4. Apply spectator, limbo and ban on final confirmation. Test permissions, operator release, login enforcement, integrated server behavior and preservation of vanilla drops.
 5. Build The Between, a confirmation view, deferred exit, optional first-join scene and hyperspace-to-first-person handoff. Keep text, scale, colors, themes and sounds configurable. Check reduced motion, muted audio, keyboard, narration, shaders and resize.
-6. Smoke-test dedicated server and client on Fabric and NeoForge. Check Incapacitated revive and bleed-out, plus grave, shader and respawn mods independently. Claim only tested compatibility.
+6. Smoke-test dedicated server and client on Fabric and Forge or NeoForge. Check Incapacitated revive and bleed-out, plus grave, shader and respawn mods independently. Claim only tested compatibility.
 
-Build with `gradlew.bat build` using Java 21. The Cloche tasks
-`runFabric1211Client`, `runFabric1211Server`, `runNeoforge1211Client`, and
-`runNeoforge1211Server` each have their own directory under `build/run`. Use `-PminecraftTarget=26.3` with Java 25 and replace `1211` with `263` for the 26.3 tasks.
+## Building and running
+
+Use Python 3.11+ and launch Gradle with JDK 21 or 25. Install JDK 17 for the 1.20.1 toolchain, 21 for 1.21.1 and 25 for 26.x. The default is 1.21.1. For example, `./gradlew.bat "-PminecraftTarget=1.20.1" runForge1201Client` runs the Forge backport. Replace `Client` with `Server` for a dedicated server. The other task suffixes are `1211`, `263`, `264` and `2641`, with `Fabric` or `Neoforge` as the loader. Each run uses `build/<minecraft>/run/<task>`.
+
+Gradle adapts shared Kotlin sources for 1.20.1 and 26.4.x with `scripts/port.py`. Edit the original files or adapters. Files under `build/<minecraft>/adapted` are regenerated.
 
 ## Staging a release
 
-Run these commands in PowerShell 7 with both JDKs available to Gradle.
+Run `./scripts/build-release.ps1 -GameVersion all` in PowerShell 7, or replace `all` with a single version. On Linux, use `bash scripts/build.sh -PminecraftTarget=26.4.1` for one version. Both scripts read `mod_version` from `gradle.properties` and extract its dated entry from `CHANGELOG.md`.
 
-```powershell
-./scripts/build-release.ps1 -GameVersion 1.21.1
-./scripts/build-release.ps1 -GameVersion 26.3
-```
-
-The script reads `mod_version` from `gradle.properties` and the matching dated section in `CHANGELOG.md`. It builds and verifies both loaders, then writes the JARs, release notes and SHA-256 checksums to `build/release/<version>/<game>/`. The GitHub `publish` workflow defaults to `stage`. Select `all` only when ready to publish to Modrinth, CurseForge and GitHub.
+The scripts test both loaders and stage verified JARs, notes and SHA-256 checksums under `build/release/<version>/<minecraft>/`. The manual **Prepare or publish** workflow defaults to **prepare**. Select a storefront and loader for individual uploads. GitHub releases include both loaders for each selected game, tagged `v<version>+<minecraft>`. Choosing **all** as the destination also publishes to Modrinth and CurseForge. All uploads use the stable release channel.
 
 ### Windows client startup on Minecraft 26.3
 
@@ -122,7 +119,8 @@ Published Requiem JARs require neither Incapacitated nor Cardinal Components.
 
 ## Verified locally
 
-- Built Fabric and NeoForge JARs and ran the test suite for Minecraft 1.21.1 and 26.3.
+- Built and staged all ten 0.2.3 JARs and verified each SHA-256 manifest. The five test suites passed, including 1.20.1 packet and saved data round trips.
+- Opened The Between directly in isolated development clients for both loaders on 1.20.1, 26.4 and 26.4.1. All six reached 80 screen ticks. These checks cover startup and rendering. Multiplayer and full resurrection on those versions still need gameplay testing.
 - In integrated Minecraft 1.21.1 on Fabric and NeoForge with Incapacitated
   2.0.1, downed and revived a player without spending a life. The subsequent
   bleed-out spent one life from an allocation of three.

@@ -10,7 +10,7 @@
 <a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/requiem/main/docs/branding/community.png" width="144" height="30" alt="Community"></a>
 </div>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge (1.20.1) · NeoForge (1.21.1 and 26.x)</strong></p>
 
 **Requiem** replaces Minecraft’s death screen with **The Between**.
 
@@ -81,10 +81,10 @@ Dedicated servers can also choose a **ban**. The [release guide](https://github.
 
 ## Installation
 
-Install matching versions on the client and server. The optional death screen filter is available from Requiem 0.2.2. Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.3.
+Install matching versions on the client and server. The optional death screen filter is available from Requiem 0.2.2. Use Java 17 for Minecraft 1.20.1, Java 21 for 1.21.1 and Java 25 for the supported 26.x versions.
 
 - **Fabric** requires Fabric API, Fabric Language Kotlin and Fzzy Config.
-- **NeoForge** requires Kotlin for Forge and Fzzy Config.
+- **Forge** (1.20.1) and **NeoForge** (1.21.1 and 26.x) require Kotlin for Forge and Fzzy Config.
 
 **Incapacitated 2.0.1** is optional on Minecraft 1.21.1. Being revived costs no life. Requiem waits for an actual death, including give-up and overkill.
 

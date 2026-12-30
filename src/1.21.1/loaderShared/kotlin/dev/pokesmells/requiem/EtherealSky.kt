@@ -1,10 +1,6 @@
 package dev.pokesmells.requiem
 
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.renderer.ShaderInstance
 
@@ -38,12 +34,7 @@ internal object EtherealSky {
                 (color shr 16 and 255) / 255f, (color shr 8 and 255) / 255f, (color and 255) / 255f,
             )
             val pose = graphics.pose().last().pose()
-            val buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION)
-            buffer.addVertex(pose, 0f, height, 0f)
-            buffer.addVertex(pose, width, height, 0f)
-            buffer.addVertex(pose, width, 0f, 0f)
-            buffer.addVertex(pose, 0f, 0f, 0f)
-            BufferUploader.drawWithShader(buffer.buildOrThrow())
+            drawSkyQuad(pose, width, height)
         } finally {
             RenderSystem.disableBlend()
             RenderSystem.enableDepthTest()

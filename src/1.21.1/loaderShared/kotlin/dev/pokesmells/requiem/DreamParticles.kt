@@ -111,10 +111,10 @@ internal class DreamParticles {
         val edgeY = acrossY * width
         val tip = tinted(tint, 0f)
         val head = tinted(tint, opacity)
-        vertices.addVertex(pose, tailX + edgeX * 0.14f, tailY + edgeY * 0.14f, 0f).setColor(tip)
-        vertices.addVertex(pose, x + edgeX, y + edgeY, 0f).setColor(head)
-        vertices.addVertex(pose, x - edgeX, y - edgeY, 0f).setColor(head)
-        vertices.addVertex(pose, tailX - edgeX * 0.14f, tailY - edgeY * 0.14f, 0f).setColor(tip)
+        vertices.trailVertex(pose, tailX + edgeX * 0.14f, tailY + edgeY * 0.14f, tip)
+        vertices.trailVertex(pose, x + edgeX, y + edgeY, head)
+        vertices.trailVertex(pose, x - edgeX, y - edgeY, head)
+        vertices.trailVertex(pose, tailX - edgeX * 0.14f, tailY - edgeY * 0.14f, tip)
     }
 }
 

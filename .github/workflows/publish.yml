@@ -1,161 +1,139 @@
-name: publish
-
+name: Prepare or publish
+run-name: ${{ inputs.target }} | ${{ inputs.minecraft }} | ${{ inputs.loader }}
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: Stage only, publish everywhere, or retry one destination
-        required: true
-        default: stage
+      minecraft:
+        description: Minecraft version
         type: choice
-        options:
-          - stage
-          - all
-          - fabric-curseforge
-          - neoforge-curseforge
-          - fabric-modrinth
-          - neoforge-modrinth
-          - github
-
-env:
-  MODRINTH_PROJECT_ID: O8SDSjiJ
+        options: ['1.20.1', '1.21.1', '26.3', '26.4', '26.4.1', all]
+        default: all
+        required: true
+      target:
+        description: Destination (prepare only builds and stages the jars)
+        type: choice
+        options: [prepare, github, modrinth, curseforge, all]
+        default: prepare
+        required: true
+      loader:
+        description: Storefront loader (Forge for 1.20.1, NeoForge for later versions, Fabric for all)
+        type: choice
+        options: [all, fabric, forge, neoforge]
+        default: all
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: requiem-release
+  group: requiem-publish
   cancel-in-progress: false
 
 jobs:
-  build:
+  targets:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.stage.outputs.version }}
+      games: ${{ steps.targets.outputs.games }}
+      pairs: ${{ steps.targets.outputs.pairs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
-        with:
-          distribution: temurin
-          java-version: |
-            21
-            25
-          cache: gradle
-      - run: chmod +x gradlew
-      - name: Build and verify release JARs
-        id: stage
-        shell: pwsh
-        run: |
-          ./scripts/build-release.ps1 -GameVersion 1.21.1
-          ./scripts/build-release.ps1 -GameVersion 26.3
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: requiem-release
-          path: build/release/${{ steps.stage.outputs.version }}/
-          if-no-files-found: error
-          retention-days: 14
+      - id: targets
+        env:
+          MC: ${{ inputs.minecraft }}
+          LOADER: ${{ inputs.loader }}
+        run: python3 scripts/release_targets.py "$MC" "$LOADER"
 
-  publish-mod:
-    needs: build
-    if: inputs.target != 'stage' && inputs.target != 'github'
+  build:
+    needs: targets
+    uses: ./.github/workflows/build.yml
+    with:
+      minecraft: ${{ inputs.minecraft }}
+
+  publish:
+    if: inputs.target == 'modrinth' || inputs.target == 'curseforge' || inputs.target == 'all'
+    needs: [build, targets]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        game: ['1.21.1', '26.3']
-        platform: [curseforge, modrinth]
-        loader: [fabric, neoforge]
-        include:
-          - game: '1.21.1'
-            java: '21'
-          - game: '26.3'
-            java: '25'
-          - loader: fabric
-            dependencies: |
-              fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}
-              fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}
-              fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
-          - loader: neoforge
-            dependencies: |
-              kotlinforforge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}
-              fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
+        include: ${{ fromJSON(needs.targets.outputs.pairs) }}
     steps:
-      - name: Check publishing credentials
-        if: inputs.target == 'all' || inputs.target == format('{0}-{1}', matrix.loader, matrix.platform)
-        shell: bash
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: requiem-${{ matrix.game }}
+          path: build/release/${{ matrix.game }}
+      - name: Check credentials and prepared artifact
         env:
-          PLATFORM: ${{ matrix.platform }}
-          PUBLISH_TOKEN: ${{ matrix.platform == 'curseforge' && secrets.CURSEFORGE_TOKEN || matrix.platform == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
+          TARGET: ${{ inputs.target }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          LOADER: ${{ matrix.loader }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          if [[ -z "$PUBLISH_TOKEN" ]]; then
-            echo "Missing publishing token for $PLATFORM." >&2
+          if [[ "$TARGET" != curseforge && -z "$MODRINTH_TOKEN" ]]; then
+            echo "::error::Set the MODRINTH_TOKEN repository secret."
             exit 1
           fi
-      - name: Download verified builds
-        if: inputs.target == 'all' || inputs.target == format('{0}-{1}', matrix.loader, matrix.platform)
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with:
-          name: requiem-release
-          path: build/release
-      - name: Verify staged checksums
-        if: inputs.target == 'all' || inputs.target == format('{0}-{1}', matrix.loader, matrix.platform)
-        working-directory: build/release/${{ matrix.game }}
-        run: sha256sum --check SHA256SUMS
-
-      - name: Publish selected build
-        if: inputs.target == 'all' || inputs.target == format('{0}-{1}', matrix.loader, matrix.platform)
+          if [[ "$TARGET" != modrinth && -z "$CURSEFORGE_TOKEN" ]]; then
+            echo "::error::Set the CURSEFORGE_TOKEN repository secret."
+            exit 1
+          fi
+          cd build/release/${{ matrix.game }}
+          sha256sum --check SHA256SUMS
+          test -s RELEASE-NOTES.md
+          test -s "Requiem-$VERSION+${{ matrix.game }}-$LOADER.jar"
+      - name: Publish ${{ matrix.loader }} for Minecraft ${{ matrix.game }}
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
         with:
-          curseforge-id: ${{ matrix.platform == 'curseforge' && '1834464' || '' }}
-          curseforge-token: ${{ matrix.platform == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
-          modrinth-id: ${{ matrix.platform == 'modrinth' && env.MODRINTH_PROJECT_ID || '' }}
-          modrinth-token: ${{ matrix.platform == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
-          files: build/release/${{ matrix.game }}/Requiem-${{ needs.build.outputs.version }}+${{ matrix.game }}-${{ matrix.loader }}.jar
+          modrinth-id: ${{ inputs.target != 'curseforge' && 'O8SDSjiJ' || '' }}
+          modrinth-token: ${{ inputs.target != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
+          curseforge-id: ${{ inputs.target != 'modrinth' && '1834464' || '' }}
+          curseforge-token: ${{ inputs.target != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
           name: ${{ needs.build.outputs.version }}+${{ matrix.game }}-${{ matrix.loader }}
           version: ${{ needs.build.outputs.version }}+${{ matrix.game }}-${{ matrix.loader }}
           version-type: release
+          files: build/release/${{ matrix.game }}/Requiem-${{ needs.build.outputs.version }}+${{ matrix.game }}-${{ matrix.loader }}.jar
           changelog-file: build/release/${{ matrix.game }}/RELEASE-NOTES.md
           loaders: ${{ matrix.loader }}
-          environment: client | server
-          game-versions: ${{ matrix.game }}
-          dependencies: |
-            ${{ matrix.dependencies }}
-            ${{ matrix.game == '1.21.1' && 'incapacitated(optional){modrinth:CmDgNtOI}{curseforge:incapacitated}' || '' }}
+          game-versions: '${{ matrix.game }}'
           java: ${{ matrix.java }}
+          dependencies: |
+            fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
+            ${{ matrix.loader == 'fabric' && 'fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}' || 'kotlinforforge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}' }}
+            ${{ matrix.loader == 'fabric' && 'fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}' || '' }}
+            ${{ matrix.game == '1.21.1' && 'incapacitated(optional){modrinth:CmDgNtOI}{curseforge:incapacitated}' || '' }}
           fail-mode: fail
 
-  github-release:
-    needs: build
-    if: inputs.target == 'all' || inputs.target == 'github'
+  github:
+    if: inputs.target == 'github' || inputs.target == 'all'
+    needs: [build, targets]
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.targets.outputs.games) }}
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: requiem-release
-          path: build/release
-      - name: Verify staged checksums
-        working-directory: build/release
+          name: requiem-${{ matrix.game }}
+          path: build/release/${{ matrix.game }}
+      - name: Verify release files
+        working-directory: build/release/${{ matrix.game }}
         run: |
-          (cd 1.21.1 && sha256sum --check SHA256SUMS)
-          (cd 26.3 && sha256sum --check SHA256SUMS)
-
-      - name: Create or update GitHub release
+          sha256sum --check SHA256SUMS
+          test -s RELEASE-NOTES.md
+      - name: Publish GitHub release
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-tag: v${{ needs.build.outputs.version }}
-          github-prerelease: false
+          github-token: ${{ github.token }}
+          github-tag: ${{ format('v{0}+{1}', needs.build.outputs.version, matrix.game) }}
           github-commitish: ${{ github.sha }}
-          files: |
-            build/release/1.21.1/Requiem-${{ needs.build.outputs.version }}+1.21.1-fabric.jar
-            build/release/1.21.1/Requiem-${{ needs.build.outputs.version }}+1.21.1-neoforge.jar
-            build/release/26.3/Requiem-${{ needs.build.outputs.version }}+26.3-fabric.jar
-            build/release/26.3/Requiem-${{ needs.build.outputs.version }}+26.3-neoforge.jar
-          name: Requiem ${{ needs.build.outputs.version }}
+          github-prerelease: false
+          name: Requiem ${{ needs.build.outputs.version }} for Minecraft ${{ matrix.game }}
           version: ${{ needs.build.outputs.version }}
           version-type: release
-          changelog-file: build/release/1.21.1/RELEASE-NOTES.md
+          files: build/release/${{ matrix.game }}/Requiem-${{ needs.build.outputs.version }}+${{ matrix.game }}-*.jar
+          changelog-file: build/release/${{ matrix.game }}/RELEASE-NOTES.md
           fail-mode: fail

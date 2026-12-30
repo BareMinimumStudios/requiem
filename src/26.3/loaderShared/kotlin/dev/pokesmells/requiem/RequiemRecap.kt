@@ -11,7 +11,6 @@ import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.multiplayer.ClientPacketListener
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.resources.Identifier
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -24,10 +23,12 @@ internal object RequiemRecap {
 
     private class Frame(val image: NativeImage, val time: Long) {
         var texture: Identifier? = null
+        var upload: MemoryUpload? = null
 
         fun close(client: Minecraft) {
             val registered = texture
-            if (registered == null) image.close() else client.textureManager.release(registered)
+            if (registered != null) client.textureManager.release(registered)
+            upload?.close() ?: image.close()
         }
     }
 
@@ -166,7 +167,7 @@ internal object RequiemRecap {
     private fun drawMemory(graphics: GuiGraphicsExtractor, client: Minecraft, frame: Frame, depth: Float, alpha: Float) {
         if (alpha < 0.01f) return
         val texture = frame.texture ?: id("recap/${textureId++}").also {
-            client.textureManager.register(it, DynamicTexture({ "Requiem memory" }, frame.image))
+            frame.upload = MemoryUpload(client, it, frame.image)
             frame.texture = it
         }
         val scale = depth * minOf(graphics.guiWidth() * 0.72f / frame.image.width,
