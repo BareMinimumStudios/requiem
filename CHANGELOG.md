@@ -12,7 +12,7 @@ All notable changes to Requiem are documented here. This project follows
 
 - Minecraft 1.20.1 builds for Fabric and Forge on Java 17.
 - Minecraft 26.4 and 26.4.1 builds for Fabric and NeoForge on Java 25.
-- A release workflow that can prepare all ten JARs or target a single Minecraft version. Storefront uploads can be limited to one loader.
+- Separate publish queues for each Minecraft version. Build all ten JARs together or prepare one loader pair at a time. Storefront uploads can be limited to one loader.
 
 ### Changed
 

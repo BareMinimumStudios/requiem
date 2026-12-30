@@ -39,7 +39,7 @@ Change the dialogue, colors, particle density, timing, and sounds. Enable a firs
 
 ## Installation
 
-Install the same Requiem version and its dependencies on the client and server. Choose the JAR for your exact Minecraft version and loader. For example, a NeoForge server on 26.4.1 needs `Requiem-0.2.3+26.4.1-neoforge.jar`.
+Install the same Requiem version and its dependencies on the client and server. Choose the JAR for your exact Minecraft version and loader. For example, a NeoForge server on 26.4.1 needs `Requiem-0.2.3-neoforge-26.4.1.jar`.
 
 **New in 0.2.3** · Requiem now runs on Minecraft 1.20.1 with Fabric or Forge, and on 26.4 and 26.4.1 with Fabric or NeoForge. Both 26.4 versions include a fix for dedicated server startup. All six new builds passed [two-player tests](DEVELOPMENT.md#verified-locally) for resurrection, death filters, reconnects and Limbo.
 

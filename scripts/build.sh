@@ -14,6 +14,7 @@ for option in "$@"; do
         *) args+=("$option") ;;
     esac
 done
+"$python_bin" scripts/release_targets.py "$mc"
 "$python_bin" scripts/release.py --minecraft "$mc"
-sh gradlew "-PminecraftTarget=$mc" check build --console=plain "${args[@]}"
+./gradlew "-PminecraftTarget=$mc" check build --console=plain "${args[@]}"
 "$python_bin" scripts/release.py --minecraft "$mc" --stage

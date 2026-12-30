@@ -23,21 +23,9 @@ def resolve(minecraft, loader="all"):
     return java, loaders if loader == "all" else (loader,)
 
 
-def matrix(minecraft, loader):
-    games = list(TARGETS) if minecraft == "all" else [minecraft]
-    pairs = []
-    for game in games:
-        if minecraft == "all" and loader in {"forge", "neoforge"} and loader != TARGETS[game][1]:
-            continue
-        java, loaders = resolve(game, loader)
-        pairs.extend(dict(game=game, java=java, loader=name) for name in loaders)
-    return pairs
-
-
 if __name__ == "__main__":
-    pairs = matrix(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "all")
-    games = list(dict.fromkeys(pair["game"] for pair in pairs))
-    result = f"games={json.dumps(games)}\npairs={json.dumps(pairs)}"
+    java, loaders = resolve(*sys.argv[1:])
+    result = f"java={java}\nloaders={json.dumps(loaders)}"
     if "GITHUB_OUTPUT" in os.environ:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print(result, file=output)

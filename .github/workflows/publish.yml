@@ -1,13 +1,16 @@
 name: Prepare or publish
-run-name: ${{ inputs.target }} | ${{ inputs.minecraft }} | ${{ inputs.loader }}
+run-name: ${{ inputs.target || 'publish' }} | ${{ inputs.minecraft || github.ref_name }} | ${{ inputs.loader || 'all' }} | ${{ inputs.channel || 'release' }}
+
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       minecraft:
         description: Minecraft version
         type: choice
-        options: ['1.20.1', '1.21.1', '26.3', '26.4', '26.4.1', all]
-        default: all
+        options: ['1.20.1', '1.21.1', '26.3', '26.4', '26.4.1']
+        default: '1.21.1'
         required: true
       target:
         description: Destination (prepare only builds and stages the jars)
@@ -21,47 +24,60 @@ on:
         options: [all, fabric, forge, neoforge]
         default: all
         required: true
+      channel:
+        description: Release channel for uploaded files
+        type: choice
+        options: [alpha, beta, release]
+        default: release
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: requiem-publish
-  cancel-in-progress: false
+  group: requiem-publish-${{ inputs.minecraft || (endsWith(github.ref_name, '+1.20.1') && '1.20.1') || (endsWith(github.ref_name, '+26.3') && '26.3') || (endsWith(github.ref_name, '+26.4') && '26.4') || (endsWith(github.ref_name, '+26.4.1') && '26.4.1') || '1.21.1' }}
+  queue: max
 
 jobs:
   targets:
     runs-on: ubuntu-latest
     outputs:
-      games: ${{ steps.targets.outputs.games }}
-      pairs: ${{ steps.targets.outputs.pairs }}
+      loaders: ${{ steps.targets.outputs.loaders }}
+      minecraft: ${{ steps.targets.outputs.minecraft }}
+      java: ${{ steps.targets.outputs.java }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - id: targets
         env:
           MC: ${{ inputs.minecraft }}
           LOADER: ${{ inputs.loader }}
-        run: python3 scripts/release_targets.py "$MC" "$LOADER"
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag && -z "$MC" ]]; then
+            MC=1.21.1
+            if [[ "$GITHUB_REF_NAME" == *+* ]]; then MC="${GITHUB_REF_NAME#*+}"; fi
+          fi
+          python3 scripts/release_targets.py "$MC" "${LOADER:-all}"
+          echo "minecraft=$MC" >> "$GITHUB_OUTPUT"
 
   build:
     needs: targets
     uses: ./.github/workflows/build.yml
     with:
-      minecraft: ${{ inputs.minecraft }}
+      minecraft: ${{ needs.targets.outputs.minecraft }}
 
   publish:
-    if: inputs.target == 'modrinth' || inputs.target == 'curseforge' || inputs.target == 'all'
+    if: inputs.target == 'modrinth' || inputs.target == 'curseforge' || inputs.target == 'all' || github.event_name == 'push'
     needs: [build, targets]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.targets.outputs.pairs) }}
+        loader: ${{ fromJSON(needs.targets.outputs.loaders) }}
     steps:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: requiem-${{ matrix.game }}
-          path: build/release/${{ matrix.game }}
+          name: requiem-${{ needs.targets.outputs.minecraft }}
+          path: build/release/${{ needs.targets.outputs.minecraft }}
       - name: Check credentials and prepared artifact
         env:
           TARGET: ${{ inputs.target }}
@@ -78,62 +94,58 @@ jobs:
             echo "::error::Set the CURSEFORGE_TOKEN repository secret."
             exit 1
           fi
-          cd build/release/${{ matrix.game }}
-          sha256sum --check SHA256SUMS
-          test -s RELEASE-NOTES.md
-          test -s "Requiem-$VERSION+${{ matrix.game }}-$LOADER.jar"
-      - name: Publish ${{ matrix.loader }} for Minecraft ${{ matrix.game }}
+          cd build/release/${{ needs.targets.outputs.minecraft }}
+          sha256sum --check SHA256SUMS.txt
+          test -s CHANGELOG.md
+          test -s "Requiem-$VERSION-$LOADER-${{ needs.targets.outputs.minecraft }}.jar"
+      - name: Publish ${{ matrix.loader }} for Minecraft ${{ needs.targets.outputs.minecraft }}
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
         with:
           modrinth-id: ${{ inputs.target != 'curseforge' && 'O8SDSjiJ' || '' }}
           modrinth-token: ${{ inputs.target != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
           curseforge-id: ${{ inputs.target != 'modrinth' && '1834464' || '' }}
           curseforge-token: ${{ inputs.target != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
-          name: ${{ needs.build.outputs.version }}+${{ matrix.game }}-${{ matrix.loader }}
-          version: ${{ needs.build.outputs.version }}+${{ matrix.game }}-${{ matrix.loader }}
-          version-type: release
-          files: build/release/${{ matrix.game }}/Requiem-${{ needs.build.outputs.version }}+${{ matrix.game }}-${{ matrix.loader }}.jar
-          changelog-file: build/release/${{ matrix.game }}/RELEASE-NOTES.md
+          name: ${{ needs.build.outputs.version }}+${{ needs.targets.outputs.minecraft }}-${{ matrix.loader }}
+          version: ${{ needs.build.outputs.version }}+${{ needs.targets.outputs.minecraft }}-${{ matrix.loader }}
+          version-type: ${{ inputs.channel || 'release' }}
+          files: build/release/${{ needs.targets.outputs.minecraft }}/Requiem-${{ needs.build.outputs.version }}-${{ matrix.loader }}-${{ needs.targets.outputs.minecraft }}.jar
+          changelog-file: build/release/${{ needs.targets.outputs.minecraft }}/CHANGELOG.md
           loaders: ${{ matrix.loader }}
-          game-versions: '${{ matrix.game }}'
-          java: ${{ matrix.java }}
+          game-versions: '${{ needs.targets.outputs.minecraft }}'
+          java: ${{ needs.targets.outputs.java }}
           dependencies: |
             fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
             ${{ matrix.loader == 'fabric' && 'fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}' || 'kotlinforforge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}' }}
             ${{ matrix.loader == 'fabric' && 'fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}' || '' }}
-            ${{ matrix.game == '1.21.1' && 'incapacitated(optional){modrinth:CmDgNtOI}{curseforge:incapacitated}' || '' }}
+            ${{ needs.targets.outputs.minecraft == '1.21.1' && 'incapacitated(optional){modrinth:CmDgNtOI}{curseforge:incapacitated}' || '' }}
           fail-mode: fail
 
   github:
-    if: inputs.target == 'github' || inputs.target == 'all'
+    if: inputs.target == 'github' || inputs.target == 'all' || github.event_name == 'push'
     needs: [build, targets]
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        game: ${{ fromJSON(needs.targets.outputs.games) }}
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: requiem-${{ matrix.game }}
-          path: build/release/${{ matrix.game }}
+          name: requiem-${{ needs.targets.outputs.minecraft }}
+          path: build/release/${{ needs.targets.outputs.minecraft }}
       - name: Verify release files
-        working-directory: build/release/${{ matrix.game }}
+        working-directory: build/release/${{ needs.targets.outputs.minecraft }}
         run: |
-          sha256sum --check SHA256SUMS
-          test -s RELEASE-NOTES.md
+          sha256sum --check SHA256SUMS.txt
+          test -s CHANGELOG.md
       - name: Publish GitHub release
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
         with:
           github-token: ${{ github.token }}
-          github-tag: ${{ format('v{0}+{1}', needs.build.outputs.version, matrix.game) }}
+          github-tag: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}+{1}', needs.build.outputs.version, needs.targets.outputs.minecraft) }}
           github-commitish: ${{ github.sha }}
-          github-prerelease: false
-          name: Requiem ${{ needs.build.outputs.version }} for Minecraft ${{ matrix.game }}
+          github-prerelease: ${{ inputs.channel == 'alpha' || inputs.channel == 'beta' }}
+          name: Requiem ${{ needs.build.outputs.version }} for Minecraft ${{ needs.targets.outputs.minecraft }}
           version: ${{ needs.build.outputs.version }}
-          version-type: release
-          files: build/release/${{ matrix.game }}/Requiem-${{ needs.build.outputs.version }}+${{ matrix.game }}-*.jar
-          changelog-file: build/release/${{ matrix.game }}/RELEASE-NOTES.md
+          version-type: ${{ inputs.channel || 'release' }}
+          files: build/release/${{ needs.targets.outputs.minecraft }}/Requiem-${{ needs.build.outputs.version }}-*-${{ needs.targets.outputs.minecraft }}.jar
+          changelog-file: build/release/${{ needs.targets.outputs.minecraft }}/CHANGELOG.md
           fail-mode: fail

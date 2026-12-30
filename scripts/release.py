@@ -121,21 +121,23 @@ def verify_jar(path, loader, version):
 
 
 def stage(version, notes):
-    dest = ROOT / "build/release" / version / MC
+    dest = ROOT / "build/release" / MC
     jars = {loader: ROOT / "build" / MC / "libs" / f"Requiem-{version}-{loader}-{MC}.jar"
             for loader in resolve(MC)[1]}
     for loader, path in jars.items():
         verify_jar(path, loader, version)
     dest.mkdir(parents=True, exist_ok=True)
-    outputs = [dest / "RELEASE-NOTES.md"]
-    outputs[0].write_bytes(notes.encode())
-    for loader, path in jars.items():
-        target = dest / f"Requiem-{version}+{MC}-{loader}.jar"
+    outputs = []
+    for path in jars.values():
+        target = dest / path.name
         shutil.copy2(path, target)
         outputs.append(target)
         print(f"Verified {target.name}")
+    changelog = dest / "CHANGELOG.md"
+    changelog.write_bytes(notes.encode())
+    outputs.append(changelog)
     sums = "".join(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n" for file in outputs)
-    (dest / "SHA256SUMS").write_bytes(sums.encode())
+    (dest / "SHA256SUMS.txt").write_bytes(sums.encode())
 
 
 if __name__ == "__main__":

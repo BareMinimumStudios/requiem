@@ -19,7 +19,7 @@ Gradle adapts shared Kotlin sources for 1.20.1 and 26.4.x with `scripts/port.py`
 
 Run `./scripts/build-release.ps1 -GameVersion all` in PowerShell 7, or replace `all` with a single version. On Linux, use `bash scripts/build.sh -PminecraftTarget=26.4.1` for one version. Both scripts read `mod_version` from `gradle.properties` and extract its dated entry from `CHANGELOG.md`.
 
-The scripts test both loaders and stage verified JARs, notes and SHA-256 checksums under `build/release/<version>/<minecraft>/`. The manual **Prepare or publish** workflow defaults to **prepare**. Select a storefront and loader for individual uploads. GitHub releases include both loaders for each selected game, tagged `v<version>+<minecraft>`. Choosing **all** as the destination also publishes to Modrinth and CurseForge. All uploads use the stable release channel.
+Both scripts stage verified JARs, release notes and checksums under `build/release/<minecraft>/`. **Build and verify** can build every version at once. **Prepare or publish** queues one Minecraft version per run and defaults to `prepare`. Pushing a matching release tag publishes to all three destinations. See the [release guide](docs/RELEASE.md) for tag formats and queue behavior.
 
 ### Windows client startup on Minecraft 26.3
 
