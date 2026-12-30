@@ -17,6 +17,8 @@ import net.minecraft.world.level.GameType
 import java.util.Locale
 import java.util.UUID
 
+internal fun releaseLivesArgument() = IntegerArgumentType.integer(1)
+
 object RequiemServer {
     private data class Delivery(val id: UUID, val due: Int)
     private val deliveries = mutableMapOf<UUID, Delivery>()
@@ -194,11 +196,12 @@ object RequiemServer {
     }
 
     fun registerCommands(dispatcher: CommandDispatcher<CommandSourceStack>) {
+        val lives = releaseLivesArgument()
         dispatcher.register(Commands.literal("requiem")
-            .then(releaseBannedCommand(Commands.hasPermission(Commands.LEVEL_ADMINS)) { it.overworld().dataStorage.saveAndJoin() })
+            .then(releaseBannedCommand(lives, Commands.hasPermission(Commands.LEVEL_ADMINS)) { it.overworld().dataStorage.saveAndJoin() })
             .then(Commands.literal("release").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("player", EntityArgument.player())
-                    .then(Commands.argument("lives", IntegerArgumentType.integer(1)).executes { context ->
+                    .then(Commands.argument("lives", lives).executes { context ->
                         val player = EntityArgument.getPlayer(context, "player")
                         val data = RequiemData.get(player.level().server)
                         val record = data.record(player.uuid)

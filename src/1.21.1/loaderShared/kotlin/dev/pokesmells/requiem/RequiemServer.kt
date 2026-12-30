@@ -193,11 +193,12 @@ object RequiemServer {
     }
 
     fun registerCommands(dispatcher: CommandDispatcher<CommandSourceStack>) {
+        val lives = IntegerArgumentType.integer(1)
         dispatcher.register(Commands.literal("requiem")
-            .then(releaseBannedCommand({ it.hasPermission(3) }) { it.overworld().dataStorage.save() })
+            .then(releaseBannedCommand(lives, { it.hasPermission(3) }) { it.overworld().dataStorage.save() })
             .then(Commands.literal("release").requires { it.hasPermission(2) }
                 .then(Commands.argument("player", EntityArgument.player())
-                    .then(Commands.argument("lives", IntegerArgumentType.integer(1)).executes { context ->
+                    .then(Commands.argument("lives", lives).executes { context ->
                         val player = EntityArgument.getPlayer(context, "player")
                         val data = RequiemData.get(player.server)
                         val record = data.record(player.uuid)

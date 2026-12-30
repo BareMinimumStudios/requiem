@@ -18,6 +18,10 @@ All notable changes to Requiem are documented here. This project follows
 
 - Each Minecraft target now builds in its own directory. Install the same Requiem version on the client and server and choose the JAR for your exact Minecraft version and loader.
 
+### Fixed
+
+- Fixed a command registration error that could prevent 26.4 and 26.4.1 dedicated servers from starting. Both release commands now use a life count that Minecraft can send to clients for command suggestions.
+
 ## [0.2.2] - 2026-12-30
 
 ### Added

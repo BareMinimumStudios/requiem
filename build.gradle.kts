@@ -199,7 +199,10 @@ kotlin {
             if (modern || legacy) kotlin.srcDirs("src/main/kotlin", "src/$gameSources/common/kotlin")
         }
     }
-    sourceSets.named("test") { kotlin.srcDir("src/$gameSources/test/kotlin") }
+    sourceSets.named("test") {
+        kotlin.srcDir("src/$gameSources/test/kotlin")
+        if (newest) kotlin.srcDir("src/26.4/test/kotlin")
+    }
     @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
     compilerVersion.set(if (modern || legacy) libs.versions.kotlin.get() else "2.2.20")
     coreLibrariesVersion = if (modern || legacy) libs.versions.kotlin.get() else "2.2.20"

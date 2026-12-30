@@ -22,6 +22,9 @@ def modern(source):
     source = source.replace("import net.minecraft.commands.Commands\n",
                             "import net.minecraft.commands.Commands\nimport net.minecraft.server.permissions.PermissionCheck\n"
                             "import net.minecraft.server.permissions.Permissions\n")
+    # The suggestion tree requires Minecraft's serializable wrapper for both release commands.
+    source = source.replace("com.mojang.brigadier.arguments.IntegerArgumentType", "net.minecraft.commands.arguments.IntegerArgument")
+    source = source.replace("IntegerArgumentType.", "IntegerArgument.")
     source = source.replace("Commands.LEVEL_ADMINS", "PermissionCheck.Require(Permissions.COMMANDS_ADMIN)")
     source = source.replace("Commands.LEVEL_GAMEMASTERS", "PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)")
     source = source.replace("import net.minecraft.sounds.SoundEvent", "import net.minecraft.core.Holder\nimport net.minecraft.sounds.SoundEvent")

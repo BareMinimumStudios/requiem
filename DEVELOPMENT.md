@@ -120,7 +120,9 @@ Published Requiem JARs require neither Incapacitated nor Cardinal Components.
 ## Verified locally
 
 - Built and staged all ten 0.2.3 JARs and verified each SHA-256 manifest. The five test suites passed, including 1.20.1 packet and saved data round trips.
-- Opened The Between directly in isolated development clients for both loaders on 1.20.1, 26.4 and 26.4.1. All six reached 80 screen ticks. These checks cover startup and rendering. Multiplayer and full resurrection on those versions still need gameplay testing.
+- Tested 0.2.3 on dedicated loopback servers with two clients per loader. Fabric and Forge on 1.20.1 and Fabric and NeoForge on 26.4 and 26.4.1 passed 25 rounds each. Each process loaded the staged JAR, checked against its SHA-256 manifest, plus a separate test helper.
+- Each run included an unskipped PvP resurrection with dialogue, memory textures and a return to first person. Tested PvP, mob and environmental filters with limited and unlimited lives, all causes excluded, and filtering disabled. The second player stayed alive with an unchanged record.
+- Reconnected after deferring a decision, during warp and in Limbo. Verified the pending transaction and life balance, gameplay after an interrupted warp, and confinement until an operator ran `/requiem release`. Release restored four lives and completed the wake-up transition. These muted checks did not assess sound quality.
 - In integrated Minecraft 1.21.1 on Fabric and NeoForge with Incapacitated
   2.0.1, downed and revived a player without spending a life. The subsequent
   bleed-out spent one life from an allocation of three.
